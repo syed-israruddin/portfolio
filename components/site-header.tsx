@@ -69,6 +69,9 @@ export function SiteHeader() {
     };
   }, [pathname]);
 
+  // The Figma redesign preview renders its own header.
+  if (pathname.startsWith("/redesign")) return null;
+
   return (
     <header className={`site-header${hasSolidBackground ? " site-header--case-study" : ""}`} aria-label="Primary navigation">
       <Link className="site-header__name" href="/" aria-label="Syed Israruddin home">
