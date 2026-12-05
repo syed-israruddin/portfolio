@@ -1,0 +1,79 @@
+/*
+ * Shared canvas for the redesign (hero + work): dark maroon base, the cursor
+ * glow and the static noise all span every section on it.
+ */
+.redesign-canvas {
+  /* Tokens sampled from Figma */
+  --hh-bg: #270000;
+  --hh-bg-glow: #8d0000;
+  --hh-title: #ffebeb;
+  --hh-text: #fff6f5;
+  --hh-accent: #a81818;
+  /* Google Sans Flex: every font on the site is ROND 100 */
+  --hh-text-axes: "ROND" 100, "opsz" 20, "wdth" 100;
+  --hh-gutter: 36px;
+  /* Pinned glass pill: height and gap from the bottom of the viewport */
+  --glass-nav-height: 61px;
+  --glass-nav-offset: 24px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--hh-text);
+  background: var(--hh-bg);
+  font-family: var(--font-google-sans-flex), Arial, sans-serif;
+  font-variation-settings: var(--hh-text-axes);
+  letter-spacing: 0;
+  /* Room at the end of the page so the pinned pill never covers content */
+  padding-bottom: calc(var(--glass-nav-height) + var(--glass-nav-offset) * 2);
+}
+
+/*
+ * Lighter red glow: a circle (HeroGlow sizes the square box and moves it with
+ * the cursor). At rest its centre sits at 50% / 85% of the hero.
+ */
+.redesign-canvas__glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -2;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--hh-bg-glow) 0%, #5e0000 50%, #2d0000 85%, var(--hh-bg) 100%);
+  transform: translate3d(0, calc(85svh - 50%), 0); /* centre at 85svh until HeroGlow takes over */
+  will-change: transform;
+  pointer-events: none;
+}
+
+/*
+ * Static noise over the whole canvas, for texture only.
+ * Figma Noise: Mono · size 1.5 · density 100% · #000000 at 20%.
+ * The tile holds 100 × 100 grains of 1.5px, each a random 0–20% black, drawn at
+ * 2x (300px image shown at 150px) so grains land on whole device pixels.
+ */
+.redesign-canvas::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/assets/hero-noise.png") 0 0 / 150px 150px repeat;
+  content: "";
+  pointer-events: none;
+}
+
+/* Selected text inverts: light hero red behind, deep red text */
+.redesign-canvas ::selection { background: var(--hh-title); color: var(--hh-accent); }
+.redesign-canvas ::-moz-selection { background: var(--hh-title); color: var(--hh-accent); }
+
+.redesign-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .redesign-canvas { --hh-gutter: 20px; --glass-nav-height: 55px; --glass-nav-offset: 20px; }
+}

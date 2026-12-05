@@ -1,0 +1,354 @@
+/* Work section — Figma node 764:1489 (measured at 1440 × 606) */
+.work {
+  --work-width: 1042px;
+  --work-copy: 480px;
+  --work-ease: cubic-bezier(.22, 1, .36, 1);
+
+  position: relative;
+  padding: 0 var(--hh-gutter);
+  color: var(--hh-title);
+}
+
+/*
+ * Centre what you actually see: the copy starts at the column's left edge, but
+ * the tilted back phone reaches ~30px past its right edge (1072px in all at
+ * 1440), so centre that full width rather than the 1042px column.
+ */
+.work__inner {
+  --work-visual-width: 1072px;
+  position: relative;
+  max-width: var(--work-width);
+  margin: 0 auto 0 max(0px, calc((100% - var(--work-visual-width)) / 2));
+}
+
+/* ---------- Pager: ← progress pill → above the text, where Figma has it ---------- */
+.work__pager {
+  position: absolute;
+  top: 108px; /* row centred at 130px, as in the Figma frame (arrows are now 44px) */
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fade-in) ease var(--reveal-text); /* appears with the text on first reveal */
+}
+
+.work--revealed .work__pager { opacity: 1; }
+
+.work__pager > * { pointer-events: auto; }
+
+.work__arrow {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--hh-title);
+  background: rgba(255, 255, 255, .1);
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms var(--work-ease);
+}
+
+.work__arrow:hover { background: rgba(255, 255, 255, .18); }
+.work__arrow:active { transform: scale(.94); }
+
+.work__indicators { display: flex; align-items: center; gap: 4px; }
+
+.work__indicator {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hh-title);
+  cursor: pointer;
+  transition: width 450ms var(--work-ease), background-color 300ms ease;
+}
+
+.work__indicator--active { width: 50px; background: var(--hh-accent); cursor: default; }
+
+.work button:focus-visible,
+.work a:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 3px; }
+
+/* ---------- Layout: copy column | shared phone stage ---------- */
+.work__layout {
+  display: grid;
+  grid-template-columns: var(--work-copy) 1fr;
+  height: 606px;
+}
+
+/* Every project's copy stacks in one cell */
+.work__projects { display: grid; }
+
+.work__project {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.work__project--active,
+.work__project--leaving { visibility: visible; }
+
+.work {
+  /* First reveal on scroll: fade in back phone, front phone, then the text */
+  --fade-in: 560ms;
+  --fade-step: 140ms;
+  --reveal-text: calc(var(--fade-step) + 500ms);
+
+  /* Switching projects: slide out of the viewport, then the next slides in */
+  --slide-out: 420ms;
+  --slide-in: 640ms;
+  --slide-step: 90ms;
+  --slide-in-start: 360ms;
+  --slide-distance: 140vw; /* comfortably past the viewport edge, even inside the scaled phone stage */
+}
+
+.work__copy {
+  padding-top: 177px;
+  opacity: 0;
+}
+
+.work__project--active .work__copy,
+.work__project--leaving .work__copy { opacity: 1; }
+
+.work--intro .work__project--active .work__copy { transition: opacity var(--fade-in) ease var(--reveal-text); }
+
+.work__name {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 550;
+  font-variation-settings: "ROND" 100, "wdth" 95;
+  line-height: 1.05;
+}
+
+.work__name-letters { display: inline-block; white-space: nowrap; }
+
+/*
+ * Hover ripple, matching the hero title: the hovered letter widens from 95 to
+ * 120 and its neighbours lift a little; widening is quick, settling is slow.
+ */
+.work__letter {
+  --work-wdth: 95;
+  display: inline-block;
+  font-variation-settings: "ROND" 100, "wdth" var(--work-wdth);
+  transition: font-variation-settings 1600ms cubic-bezier(.33, 0, .2, 1);
+}
+
+@media (hover: hover) {
+  .work__letter:hover,
+  .work__letter:has(+ :hover),
+  .work__letter:hover + .work__letter,
+  .work__letter:has(+ * + :hover),
+  .work__letter:hover + * + .work__letter {
+    transition-duration: 450ms;
+    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .work__letter:hover { --work-wdth: 120; }
+  .work__letter:has(+ :hover),
+  .work__letter:hover + .work__letter { --work-wdth: 108; }
+  .work__letter:has(+ * + :hover),
+  .work__letter:hover + * + .work__letter { --work-wdth: 100; }
+}
+
+.work__subtitle {
+  margin: 10px 0 0;
+  font-size: 23px;
+  font-weight: 400;
+  font-variation-settings: "ROND" 100;
+  line-height: 30px;
+  letter-spacing: -.01em;
+}
+
+.work__body {
+  margin: 11px 0 0;
+  max-width: 480px;
+  font-size: 15px;
+  font-weight: 400;
+  font-variation-settings: "ROND" 100;
+  line-height: 20px;
+  letter-spacing: -.006em;
+}
+
+/* View Case Study: cream pill with red text, fading to red with cream text on hover */
+.work__cta {
+  display: inline-grid;
+  height: 60px;
+  margin-top: 31px;
+  padding: 0 27px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--hh-accent);
+  background-color: var(--hh-title);
+  font-size: 16px;
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -.02em;
+  transition:
+    color 300ms ease,
+    background-color 300ms ease,
+    transform 250ms var(--work-ease);
+}
+
+.work__cta:hover,
+.work__cta:focus-visible {
+  color: var(--hh-title);
+  background-color: var(--hh-accent);
+}
+
+.work__cta:active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .work__cta { transition-duration: 0s; }
+}
+
+/* ---------- Phones ---------- */
+/*
+ * Origin of .work__phones is the stage centre; phone centres and angles are
+ * measured from the Figma frame. Hovering the stage fans the phones apart.
+ */
+.work__stage { position: relative; }
+
+.work__phones {
+  --stage-scale: 1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: scale(var(--stage-scale));
+}
+
+.work__phone {
+  --x: 0px;
+  --y: 0px;
+  --r: 0deg;
+  --shift-x: 0px;
+  --shift-y: 0px;
+  --shift-r: 0deg;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .35));
+  transform:
+    translate(-50%, -50%)
+    translate(calc(var(--x) + var(--shift-x)), calc(var(--y) + var(--shift-y)))
+    rotate(calc(var(--r) + var(--shift-r)));
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 800ms var(--work-ease); /* the hover fan */
+}
+
+.work__phone.is-active,
+.work__phone.is-leaving { opacity: 1; visibility: visible; }
+
+/* First reveal: back phone, then the front phone */
+.work__phone--back { --reveal-delay: 0ms; }
+.work__phone--front { --reveal-delay: var(--fade-step); }
+.work--intro .work__phone.is-active {
+  transition:
+    opacity var(--fade-in) ease var(--reveal-delay),
+    transform 800ms var(--work-ease);
+}
+
+.work__phone img { display: block; width: 100%; height: auto; }
+
+.work__phone { cursor: pointer; -webkit-user-drag: none; }
+.work__phone.is-leaving { pointer-events: none; } /* no clicking through to a project that's sliding away */
+
+/* Let the browser keep vertical scrolling while sideways swipes switch projects */
+.work__layout { touch-action: pan-y; }
+
+.work__phone--front { --x: -55px; --y: -4px; --r: -9.7deg; width: 218px; }
+.work__phone--back { --x: 154px; --y: -50px; --r: 16.5deg; width: 203px; }
+
+/* The current project's front phone sits over its back phone */
+.work__phone--front.is-active { z-index: 2; }
+.work__phone--back.is-active { z-index: 1; }
+
+/*
+ * Switching projects. Next: the text slides out to the left, then the front
+ * phone, then the back phone; the next project's text, front and back phones
+ * then slide in from the right in the same order. Previous mirrors it: out to
+ * the right, in from the left, starting with the back phone. Uses the
+ * individual `translate` property so the resting transform and hover fan stay
+ * untouched.
+ */
+.work__layout[data-direction="next"] .work__copy { --order: 0; }
+.work__layout[data-direction="next"] .work__phone--front { --order: 1; }
+.work__layout[data-direction="next"] .work__phone--back { --order: 2; }
+.work__layout[data-direction="prev"] .work__phone--back { --order: 0; }
+.work__layout[data-direction="prev"] .work__phone--front { --order: 1; }
+.work__layout[data-direction="prev"] .work__copy { --order: 2; }
+
+.work__layout[data-direction="next"] .work__project--leaving .work__copy,
+.work__layout[data-direction="next"] .work__phone.is-leaving {
+  animation: work-slide-out-left var(--slide-out) cubic-bezier(.55, 0, .8, .25) calc(var(--order) * var(--slide-step)) both;
+}
+
+.work__layout[data-direction="next"] .work__project--active .work__copy,
+.work__layout[data-direction="next"] .work__phone.is-active {
+  animation: work-slide-in-right var(--slide-in) cubic-bezier(.16, 1, .3, 1) calc(var(--slide-in-start) + var(--order) * var(--slide-step)) both;
+}
+
+.work__layout[data-direction="prev"] .work__project--leaving .work__copy,
+.work__layout[data-direction="prev"] .work__phone.is-leaving {
+  animation: work-slide-out-right var(--slide-out) cubic-bezier(.55, 0, .8, .25) calc(var(--order) * var(--slide-step)) both;
+}
+
+.work__layout[data-direction="prev"] .work__project--active .work__copy,
+.work__layout[data-direction="prev"] .work__phone.is-active {
+  animation: work-slide-in-left var(--slide-in) cubic-bezier(.16, 1, .3, 1) calc(var(--slide-in-start) + var(--order) * var(--slide-step)) both;
+}
+
+@keyframes work-slide-out-left { from { translate: 0 0; } to { translate: calc(var(--slide-distance) * -1) 0; } }
+@keyframes work-slide-out-right { from { translate: 0 0; } to { translate: var(--slide-distance) 0; } }
+@keyframes work-slide-in-right { from { translate: var(--slide-distance) 0; } to { translate: 0 0; } }
+@keyframes work-slide-in-left { from { translate: calc(var(--slide-distance) * -1) 0; } to { translate: 0 0; } }
+
+@media (hover: hover) {
+  .work__stage:hover .work__phone--front { --shift-x: -16px; --shift-y: 8px; --shift-r: -2.5deg; }
+  .work__stage:hover .work__phone--back { --shift-x: 18px; --shift-y: -10px; --shift-r: 3deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work__project--active .work__copy,
+  .work__phone,
+  .work__phone.is-active,
+  .work__pager,
+  .work__indicator { transition-duration: 0s; transition-delay: 0s; }
+  .work__letter { transition: none; }
+  .work__layout[data-direction] .work__copy,
+  .work__layout[data-direction] .work__phone { animation: none; }
+  .work__project--leaving,
+  .work__phone.is-leaving { visibility: hidden; }
+}
+
+/* ---------- Smaller screens (not in Figma) ---------- */
+@media (max-width: 1100px) {
+  .work { --work-copy: 440px; }
+  .work__phones { --stage-scale: .9; }
+}
+
+@media (max-width: 900px) {
+  .work { padding-top: 72px; padding-bottom: 48px; }
+  .work__inner { margin-inline: auto; }
+  /* Stacked layout: the same row, in flow above the text */
+  .work__pager { position: static; margin-bottom: 36px; }
+  .work__layout { grid-template-columns: 1fr; height: auto; }
+  .work__copy { padding-top: 0; }
+  .work__stage { height: 560px; margin-top: 24px; }
+  .work__phones { left: calc(50% - 30px); }
+}
+
+@media (max-width: 600px) {
+  .work__name { font-size: 40px; }
+  .work__subtitle { font-size: 20px; line-height: 26px; }
+  .work__cta { height: 54px; margin-top: 32px; padding-inline: 32px; font-size: 16px; }
+  .work__stage { height: 430px; }
+  .work__phones { --stage-scale: .72; left: calc(50% - 22px); }
+}
