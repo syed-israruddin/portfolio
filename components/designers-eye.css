@@ -1,0 +1,195 @@
+/* "The Designer's Eye" — a small footer game, built from the redesign's tokens */
+.eye {
+  --eye-circle: 22px;
+  --eye-line: rgba(255, 235, 235, .38);
+  --eye-ease: cubic-bezier(.22, 1, .36, 1);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(100%, 280px);
+  text-align: left;
+}
+
+/* ---------- Playing area: a faint translucent surface with a hairline edge ---------- */
+.eye__area {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  border: 1px solid rgba(255, 235, 235, .12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .035);
+  touch-action: none;
+}
+
+/* ---------- Revealed on release: dashed guides through the true centre ---------- */
+.eye__guide {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 250ms ease, scale 250ms var(--eye-ease);
+}
+
+.eye__guide--x {
+  top: 50%;
+  right: 12px;
+  left: 12px;
+  border-top: 1px dashed var(--eye-line);
+  translate: 0 -.5px;
+  scale: 0 1;
+}
+
+.eye__guide--y {
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  border-left: 1px dashed var(--eye-line);
+  translate: -.5px 0;
+  scale: 1 0;
+}
+
+/* The true centre: a small ring */
+.eye__centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--hh-title);
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  scale: .4;
+  pointer-events: none;
+  transition: opacity 200ms ease, scale 200ms var(--eye-ease);
+}
+
+.eye--revealed .eye__guide {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 500ms ease, scale 600ms var(--eye-ease);
+}
+
+.eye--revealed .eye__centre {
+  opacity: 1;
+  scale: 1;
+  transition: opacity 300ms ease 250ms, scale 450ms cubic-bezier(.34, 1.56, .64, 1) 250ms;
+}
+
+/* ---------- The circle: lifts when picked up, settles when let go ---------- */
+.eye__circle {
+  position: absolute;
+  top: calc(var(--eye-y) * 100%);
+  left: calc(var(--eye-x) * 100%);
+  z-index: 1;
+  width: var(--eye-circle);
+  height: var(--eye-circle);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hh-title);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  cursor: grab;
+  translate: -50% -50%;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: eye-circle-in 500ms var(--eye-ease) both;
+  transition:
+    scale 350ms cubic-bezier(.34, 1.56, .64, 1),
+    box-shadow 350ms var(--eye-ease),
+    opacity 300ms ease;
+}
+
+/* Hover, then picked up, then placed: later rules win at equal specificity */
+@media (hover: hover) {
+  .eye__circle:hover { scale: 1.08; }
+}
+
+.eye--dragging .eye__circle {
+  scale: 1.2;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .4);
+  cursor: grabbing;
+  transition: scale 180ms var(--eye-ease), box-shadow 180ms var(--eye-ease);
+}
+
+.eye__circle:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 4px; }
+
+/* Placed: the circle sits back a little so the centre mark reads against it */
+.eye--revealed .eye__circle { opacity: .85; scale: 1; cursor: default; }
+
+/* Try again: the circle glides to its new starting spot */
+.eye--resetting .eye__circle {
+  transition:
+    top 650ms var(--eye-ease),
+    left 650ms var(--eye-ease),
+    scale 350ms var(--eye-ease),
+    opacity 300ms ease;
+}
+
+@keyframes eye-circle-in {
+  from { opacity: 0; scale: .6; }
+}
+
+/* ---------- Instruction / result, cross-fading in one spot ---------- */
+.eye__status {
+  display: grid;
+  width: 100%;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -.006em;
+}
+
+.eye__hint,
+.eye__result {
+  grid-area: 1 / 1;
+  margin: 0;
+  transition: opacity 300ms ease, translate 400ms var(--eye-ease);
+}
+
+.eye__hint { color: rgba(255, 246, 245, .6); }
+
+.eye__result {
+  color: rgba(255, 246, 245, .85);
+  opacity: 0;
+  translate: 0 4px;
+}
+
+.eye--revealed .eye__hint { opacity: 0; translate: 0 -4px; }
+
+.eye--revealed .eye__result {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 200ms;
+}
+
+.eye__distance {
+  color: var(--hh-title);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A quiet text action rather than a button */
+.eye__retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hh-title);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 235, 235, .35);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-color 200ms ease;
+}
+
+.eye__retry:hover { text-decoration-color: currentColor; }
+.eye__retry:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eye *,
+  .eye--dragging .eye__circle,
+  .eye--resetting .eye__circle { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+  .eye--dragging .eye__circle { scale: 1; }
+}

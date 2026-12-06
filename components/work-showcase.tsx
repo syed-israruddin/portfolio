@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getProjectBySlug } from "@/content/projects";
+import { RippleText } from "./ripple-text";
 import "./work-showcase.css";
 
 type Phone = { src: string; alt: string };
@@ -13,6 +15,8 @@ type WorkProject = {
   body: string;
   /* [front, back] — the front phone overlaps the back one */
   phones: [Phone, Phone];
+  /* Shown beside the case study button when the app is live */
+  appStore?: { alt: string; href: string };
 };
 
 /* Figma node 764:1489. Betterboxd leads. */
@@ -36,6 +40,7 @@ const workProjects: WorkProject[] = [
       { src: "/assets/work-omawe-live-map.webp", alt: "Omawe live trip map showing each rider’s route and ETA" },
       { src: "/assets/work-omawe-trip-details.webp", alt: "Omawe trip details with trip stats and participants" },
     ],
+    appStore: getProjectBySlug("omawe")?.overview?.appStoreBadge,
   },
   {
     slug: "jared",
@@ -64,22 +69,6 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
     <svg width="18" height="17" viewBox="0 0 13 12" fill="none" aria-hidden="true" style={direction === "left" ? { transform: "scaleX(-1)" } : undefined}>
       <path d="M1 6h10.5M7 1.5 11.5 6 7 10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  );
-}
-
-/* App name split into letters for the hover width ripple (as in the hero title) */
-function RippleName({ name }: { name: string }) {
-  return (
-    <>
-      <span className="redesign-sr-only">{name}</span>
-      <span className="work__name-letters" aria-hidden="true">
-        {[...name].map((letter, index) => (
-          <span key={index} className="work__letter">
-            {letter}
-          </span>
-        ))}
-      </span>
-    </>
   );
 }
 
@@ -252,13 +241,20 @@ export function WorkShowcase() {
                 >
                   <div className="work__copy">
                     <h3 id={`work-${project.slug}-title`} className="work__name">
-                      <RippleName name={project.name} />
+                      <RippleText text={project.name} />
                     </h3>
                     <p className="work__subtitle">{project.subtitle}</p>
                     <p className="work__body">{project.body}</p>
-                    <Link className="work__cta" href={`/work/${project.slug}`}>
-                      View Case Study
-                    </Link>
+                    <div className="work__actions">
+                      <Link className="work__cta" href={`/work/${project.slug}`}>
+                        View Case Study
+                      </Link>
+                      {project.appStore && (
+                        <a className="work__app-store" href={project.appStore.href} target="_blank" rel="noreferrer" aria-label={project.appStore.alt}>
+                          <Image src="/assets/app-store-badge.svg" alt="" width={120} height={40} />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               );

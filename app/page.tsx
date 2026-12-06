@@ -1,27 +1,28 @@
-import { AboutInfo } from "@/components/about-info";
-import { AboutIntro } from "@/components/about-intro";
-import { AutoScrollBar } from "@/components/auto-scroll-bar";
-import { Hero } from "@/components/hero";
-import { Introduction } from "@/components/introduction";
-import { SiteFooter } from "@/components/site-footer";
-import { WorkGrid } from "@/components/work-grid";
-import { WorkIntro } from "@/components/work-intro";
+import type { Metadata } from "next";
+import { AboutLetter } from "@/components/about-letter";
+import { HeroGlow } from "@/components/hero-glow";
+import { HeroHeader } from "@/components/hero-header";
+import { RedesignFooter } from "@/components/redesign-footer";
+import { ResumeSection } from "@/components/resume-section";
+import { WorkShowcase } from "@/components/work-showcase";
+import "@/components/redesign-canvas.css";
+import { googleSansFlex } from "./fonts";
+
+export const metadata: Metadata = {
+  title: "Syed Israruddin - Product Designer",
+};
 
 export default function HomePage() {
   return (
-    <main>
-      <div className="page-shell">
-        <Hero />
-        <AutoScrollBar />
-        <Introduction />
-        <section id="work" aria-labelledby="work-title">
-          <WorkIntro />
-          <WorkGrid />
-        </section>
-        <AboutIntro />
-        <AboutInfo />
+    <main className={`redesign ${googleSansFlex.variable}`}>
+      <div className="redesign-canvas">
+        <HeroGlow />
+        <HeroHeader />
+        <WorkShowcase />
+        <AboutLetter />
+        <ResumeSection />
+        <RedesignFooter />
       </div>
-      <SiteFooter />
     </main>
   );
 }

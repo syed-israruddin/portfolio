@@ -5,7 +5,17 @@
   --work-ease: cubic-bezier(.22, 1, .36, 1);
 
   position: relative;
-  padding: 0 var(--hh-gutter);
+  /*
+   * The section is always at least a full screen tall, with the 606px Figma
+   * block centred in it, so jumping here from the glass pill shows only the
+   * work section — never the top of About underneath. lvh (the tallest the
+   * viewport gets, e.g. with mobile toolbars hidden) keeps that true on phones.
+   */
+  --work-block: 606px;
+  min-height: 100vh;
+  min-height: 100lvh;
+  padding: max(0px, calc((100vh - var(--work-block)) / 2)) var(--hh-gutter);
+  padding-block: max(0px, calc((100lvh - var(--work-block)) / 2));
   color: var(--hh-title);
 }
 
@@ -124,36 +134,6 @@
   line-height: 1.05;
 }
 
-.work__name-letters { display: inline-block; white-space: nowrap; }
-
-/*
- * Hover ripple, matching the hero title: the hovered letter widens from 95 to
- * 120 and its neighbours lift a little; widening is quick, settling is slow.
- */
-.work__letter {
-  --work-wdth: 95;
-  display: inline-block;
-  font-variation-settings: "ROND" 100, "wdth" var(--work-wdth);
-  transition: font-variation-settings 1600ms cubic-bezier(.33, 0, .2, 1);
-}
-
-@media (hover: hover) {
-  .work__letter:hover,
-  .work__letter:has(+ :hover),
-  .work__letter:hover + .work__letter,
-  .work__letter:has(+ * + :hover),
-  .work__letter:hover + * + .work__letter {
-    transition-duration: 450ms;
-    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .work__letter:hover { --work-wdth: 120; }
-  .work__letter:has(+ :hover),
-  .work__letter:hover + .work__letter { --work-wdth: 108; }
-  .work__letter:has(+ * + :hover),
-  .work__letter:hover + * + .work__letter { --work-wdth: 100; }
-}
-
 .work__subtitle {
   margin: 10px 0 0;
   font-size: 23px;
@@ -174,10 +154,18 @@
 }
 
 /* View Case Study: cream pill with red text, fading to red with cream text on hover */
+/* Case study button, plus the App Store badge when the app is live */
+.work__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 31px;
+}
+
 .work__cta {
   display: inline-grid;
   height: 60px;
-  margin-top: 31px;
   padding: 0 27px;
   place-items: center;
   border-radius: 999px;
@@ -201,8 +189,22 @@
 
 .work__cta:active { transform: scale(.97); }
 
+/* Apple's badge, unaltered, a little smaller than the button and centred beside it */
+.work__app-store {
+  display: block;
+  height: 44px;
+  border-radius: 10px;
+  transition: opacity 300ms ease, transform 250ms var(--work-ease);
+}
+
+.work__app-store img { display: block; width: auto; height: 100%; }
+.work__app-store:hover { opacity: .85; }
+.work__app-store:active { transform: scale(.97); }
+.work__app-store:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 3px; }
+
 @media (prefers-reduced-motion: reduce) {
-  .work__cta { transition-duration: 0s; }
+  .work__cta,
+  .work__app-store { transition-duration: 0s; }
 }
 
 /* ---------- Phones ---------- */
@@ -321,7 +323,6 @@
   .work__phone.is-active,
   .work__pager,
   .work__indicator { transition-duration: 0s; transition-delay: 0s; }
-  .work__letter { transition: none; }
   .work__layout[data-direction] .work__copy,
   .work__layout[data-direction] .work__phone { animation: none; }
   .work__project--leaving,
@@ -335,7 +336,7 @@
 }
 
 @media (max-width: 900px) {
-  .work { padding-top: 72px; padding-bottom: 48px; }
+  .work { padding-block: 72px 48px; }
   .work__inner { margin-inline: auto; }
   /* Stacked layout: the same row, in flow above the text */
   .work__pager { position: static; margin-bottom: 36px; }
@@ -348,7 +349,9 @@
 @media (max-width: 600px) {
   .work__name { font-size: 40px; }
   .work__subtitle { font-size: 20px; line-height: 26px; }
-  .work__cta { height: 54px; margin-top: 32px; padding-inline: 32px; font-size: 16px; }
+  .work__actions { margin-top: 32px; }
+  .work__cta { height: 54px; padding-inline: 32px; font-size: 16px; }
+  .work__app-store { height: 40px; border-radius: 9px; }
   .work__stage { height: 430px; }
   .work__phones { --stage-scale: .72; left: calc(50% - 22px); }
 }

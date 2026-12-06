@@ -121,10 +121,14 @@
   animation-delay: calc(var(--hh-intro-start) + var(--i, 0) * var(--hh-letter-stagger));
 }
 
+/* `backwards`, not `both`: the fade holds its start state during the delay but
+   lets go once it's done. A finished animation that stays applied keeps the top
+   bar a separate compositing layer, which stops its backdrop blur reaching the
+   page behind it. */
 .hero-header__bar,
 .hero-header__intro,
 .glass-nav {
-  animation: hh-fade-in 900ms cubic-bezier(.33, 0, .2, 1) var(--hh-rest-delay) both;
+  animation: hh-fade-in 900ms cubic-bezier(.33, 0, .2, 1) var(--hh-rest-delay) backwards;
 }
 
 @keyframes hh-letter-in {
@@ -190,6 +194,8 @@
 .glass-nav {
   --glass-fill: rgba(255, 255, 255, .1);
   --glass-filter: blur(2px); /* frost only; refraction swaps in an SVG filter */
+  /* Shared by the pill's width and the items' slide, so they move as one */
+  --glass-move: 560ms cubic-bezier(.22, 1, .36, 1);
 
   /* Pinned to the bottom of the viewport on every section */
   position: fixed;
@@ -199,10 +205,15 @@
   z-index: 50;
   width: max-content;
   margin-inline: auto;
+  overflow: hidden; /* clips the items hidden by the small pill */
   border-radius: 999px;
   background: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
+  transition:
+    width var(--glass-move),
+    background-color 300ms ease,
+    box-shadow 300ms ease;
 }
 
 /* Light −45° at 80%: before the canvas light map is ready (or without JS),
@@ -216,9 +227,13 @@
   pointer-events: none;
 }
 
+/* End caps stay round at any width; the middle column stretches between them */
 .glass-nav--lit::before {
   border: 0;
-  background: var(--glass-light) center / 100% 100% no-repeat;
+  background:
+    var(--glass-light-left) left top / var(--glass-cap) 100% no-repeat,
+    var(--glass-light-right) right top / var(--glass-cap) 100% no-repeat,
+    var(--glass-light-middle) center top / calc(100% - 2 * var(--glass-cap) + 2px) 100% no-repeat;
 }
 
 .glass-nav__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -228,9 +243,11 @@
   z-index: 1;
   display: flex;
   gap: 41px;
+  width: max-content; /* keeps its full width while the pill around it shrinks */
   margin: 0;
   padding: 0 27px;
   list-style: none;
+  transition: transform var(--glass-move);
 }
 
 .glass-nav a {
@@ -241,34 +258,51 @@
   font-weight: 400;
   line-height: 21px;
   opacity: .9;
-  transition: opacity 150ms ease;
+  /* Leaving: the word eases back to its normal width more slowly than it grew */
+  font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 100;
+  transition:
+    opacity 250ms ease,
+    color 300ms ease,
+    font-variation-settings 1000ms cubic-bezier(.33, 0, .2, 1);
 }
+
+/* Hovering (or tabbing to) an item stretches the whole word out, like the titles'
+   ripple, so it reads as highlighted; the pill grows with it. Mouse only for hover,
+   so a tap on a phone doesn't leave a word stuck wide. */
+.glass-nav a:focus-visible {
+  font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 120;
+  transition:
+    opacity 250ms ease,
+    color 300ms ease,
+    font-variation-settings 450ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (hover: hover) {
+  .glass-nav a:hover {
+    font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 120;
+    transition:
+      opacity 250ms ease,
+      color 300ms ease,
+      font-variation-settings 450ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+
+/* Small pill: only the current section's item shows */
+.glass-nav--collapsed a:not(.glass-nav__link--active) { opacity: 0; pointer-events: none; }
 
 .glass-nav a:hover { opacity: 1; }
 
-/* Active item: a dark pill that slides between items (Figma: 15px either side, 37px tall) */
-.glass-nav__highlight {
-  position: absolute;
-  top: var(--glass-highlight-inset, 12px);
-  bottom: var(--glass-highlight-inset, 12px);
-  left: 0;
-  margin-left: -15px;
-  padding-inline: 15px;
-  box-sizing: content-box;
-  border-radius: 999px;
-  background: #230101;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 450ms cubic-bezier(.22, 1, .36, 1),
-    width 450ms cubic-bezier(.22, 1, .36, 1),
-    opacity 250ms ease;
+.glass-nav__link--active { color: #fff; opacity: 1; }
+
+/* Over a white surface (the resume page): brighter glass, dark red text, and a faint
+   edge and shadow in place of the white rim, which disappears against white */
+.glass-nav--on-light {
+  background-color: rgba(255, 255, 255, .55);
+  box-shadow: inset 0 0 0 1px rgba(39, 0, 0, .08), 0 8px 24px rgba(39, 0, 0, .16);
 }
 
-.glass-nav__highlight--visible { opacity: 1; }
-
-.glass-nav a { position: relative; } /* paint above the highlight */
-.glass-nav__link--active { color: #fff; opacity: 1; }
+.glass-nav--on-light a { color: rgba(39, 0, 0, .7); }
+.glass-nav--on-light .glass-nav__link--active { color: var(--hh-bg); }
 
 .hero-header a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 
@@ -280,5 +314,10 @@
   .hero-header__intro { max-width: 34ch; margin-top: 16px; font-size: 16px; }
   .glass-nav ul { gap: 32px; padding-inline: 24px; }
   .glass-nav a { padding-block: 17px; font-size: 15px; }
-  .glass-nav { --glass-highlight-inset: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-nav,
+  .glass-nav ul,
+  .glass-nav a { transition: none; }
 }

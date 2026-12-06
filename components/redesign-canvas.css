@@ -18,7 +18,7 @@
 
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip; /* clips the glow without becoming a scroll container, so position: sticky still works inside */
   color: var(--hh-text);
   background: var(--hh-bg);
   font-family: var(--font-google-sans-flex), Arial, sans-serif;
@@ -64,6 +64,41 @@
 /* Selected text inverts: light hero red behind, deep red text */
 .redesign-canvas ::selection { background: var(--hh-title); color: var(--hh-accent); }
 .redesign-canvas ::-moz-selection { background: var(--hh-title); color: var(--hh-accent); }
+
+/*
+ * Hover width ripple for titles (RippleText), matching the hero title: the
+ * hovered letter widens to 120 and its neighbours lift a little; widening is
+ * quick, settling back to the resting width (95) is slow.
+ */
+.ripple-text__word { display: inline-block; white-space: nowrap; }
+
+.ripple-text__letter {
+  --ripple-wdth: 95;
+  display: inline-block;
+  font-variation-settings: "ROND" 100, "wdth" var(--ripple-wdth);
+  transition: font-variation-settings 1600ms cubic-bezier(.33, 0, .2, 1);
+}
+
+@media (hover: hover) {
+  .ripple-text__letter:hover,
+  .ripple-text__letter:has(+ :hover),
+  .ripple-text__letter:hover + .ripple-text__letter,
+  .ripple-text__letter:has(+ * + :hover),
+  .ripple-text__letter:hover + * + .ripple-text__letter {
+    transition-duration: 450ms;
+    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ripple-text__letter:hover { --ripple-wdth: 120; }
+  .ripple-text__letter:has(+ :hover),
+  .ripple-text__letter:hover + .ripple-text__letter { --ripple-wdth: 108; }
+  .ripple-text__letter:has(+ * + :hover),
+  .ripple-text__letter:hover + * + .ripple-text__letter { --ripple-wdth: 100; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple-text__letter { transition: none; }
+}
 
 .redesign-sr-only {
   position: absolute;

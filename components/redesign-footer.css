@@ -1,0 +1,87 @@
+/* Footer — spans the page between the same side gutters as the top bar, so the
+   game lines up under the name and the links under the email */
+.redesign-footer {
+  padding: 120px var(--hh-gutter) 48px;
+}
+
+.redesign-footer__inner {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 48px;
+  padding-top: 64px;
+}
+
+/* Soft divider: a hairline that fades out at both ends */
+.redesign-footer__inner::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 235, 235, .16) 18%, rgba(255, 235, 235, .16) 82%, transparent);
+  content: "";
+}
+
+.redesign-footer__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 21px;
+  letter-spacing: -.006em;
+}
+
+.redesign-footer__title {
+  margin: 0 0 6px;
+  color: var(--hh-title);
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+/* Like the pill's items: hovering stretches the whole word */
+.redesign-footer__links a {
+  color: rgba(255, 246, 245, .75);
+  font-weight: 400;
+  font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 100;
+  transition:
+    color 250ms ease,
+    font-variation-settings 1000ms cubic-bezier(.33, 0, .2, 1);
+}
+
+.redesign-footer__links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+  color: var(--hh-text);
+  font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 120;
+  transition-duration: 250ms, 450ms;
+}
+
+@media (hover: hover) {
+  .redesign-footer__links a:hover {
+    color: var(--hh-text);
+    font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 120;
+    transition:
+      color 250ms ease,
+      font-variation-settings 450ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .redesign-footer__links a { transition: none; }
+}
+
+@media (max-width: 900px) {
+  .redesign-footer { padding-top: 96px; }
+}
+
+/* Phones: the game, then the links underneath */
+@media (max-width: 640px) {
+  .redesign-footer { padding-bottom: 32px; }
+  .redesign-footer__inner { flex-direction: column; gap: 56px; padding-top: 48px; }
+  .redesign-footer__links { align-items: flex-start; }
+}
