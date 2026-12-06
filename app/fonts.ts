@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { Google_Sans_Flex } from "next/font/google";
 
 export const instrumentSerif = localFont({
   src: [
@@ -46,4 +47,12 @@ export const bricolageGrotesque = localFont({
   fallback: ["Arial", "sans-serif"],
   adjustFontFallback: "Arial",
   variable: "--font-bricolage-grotesque",
+});
+
+export const googleSansFlex = Google_Sans_Flex({
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["ROND", "opsz", "wdth", "GRAD"],
+  display: "swap",
+  variable: "--font-google-sans-flex",
 });

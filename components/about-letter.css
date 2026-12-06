@@ -1,0 +1,103 @@
+/* About — letter layout (not in Figma yet; built from the work section's type and spacing) */
+.about {
+  --about-step: 140ms;
+  --about-fade: 560ms;
+  --about-photo-width: 420px;
+
+  position: relative;
+  padding: 140px var(--hh-gutter) 80px;
+  color: var(--hh-title);
+}
+
+/* Same left edge and visual centring as the work section */
+.about__inner {
+  display: grid;
+  grid-template-columns: var(--about-photo-width) 1fr;
+  gap: 80px;
+  align-items: start;
+  max-width: 1042px;
+  margin: 0 auto 0 max(0px, calc((100% - 1072px) / 2));
+}
+
+/* ---------- First-view fade, one element after another (photo, heading, text) ---------- */
+.about__photo,
+.about__title,
+.about__body {
+  opacity: 0;
+  transition: opacity var(--about-fade) ease calc(var(--about-order, 0) * var(--about-step));
+}
+
+.about__photo { --about-order: 0; }
+.about__title { --about-order: 1; }
+.about__body { --about-order: 2; }
+
+.about--revealed :is(.about__photo, .about__title, .about__body) { opacity: 1; }
+
+/* ---------- Photo: a tilted print that straightens a touch on hover ---------- */
+.about__photo {
+  /* Held in the vertical middle of the viewport while the text is read
+     (half the viewport minus half the photo's height, from its 1017×738 ratio) */
+  position: sticky;
+  top: calc(50vh - var(--about-photo-width) * 738 / 1017 / 2);
+  margin: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  rotate: -4deg;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .35);
+  transition:
+    opacity var(--about-fade) ease calc(var(--about-order, 0) * var(--about-step)),
+    rotate 800ms cubic-bezier(.22, 1, .36, 1),
+    translate 800ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.about__photo img { display: block; width: 100%; height: auto; }
+
+@media (hover: hover) {
+  .about__photo:hover { rotate: -1.5deg; translate: 0 -6px; }
+}
+
+/* ---------- Copy ---------- */
+.about__copy { max-width: 560px; }
+
+.about__title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 550;
+  line-height: 1.05;
+}
+
+.about__body {
+  margin-top: 24px;
+  color: rgba(255, 246, 245, .85);
+  font-size: 16px;
+  font-weight: 400;
+  font-variation-settings: "ROND" 100;
+  line-height: 24px;
+}
+
+.about__body p { margin: 0; }
+.about__body p + p { margin-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .about__photo,
+  .about__title,
+  .about__body { transition-duration: 0s; transition-delay: 0s; }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1100px) {
+  .about { --about-photo-width: 360px; }
+  .about__inner { gap: 56px; margin-inline: auto; }
+}
+
+@media (max-width: 900px) {
+  .about { padding-top: 96px; }
+  .about__inner { grid-template-columns: 1fr; gap: 48px; }
+  /* Stacked: the text first, then the photo (which also fades in last) */
+  .about__photo { position: static; max-width: 420px; margin: 0; order: 1; --about-order: 3; }
+}
+
+@media (max-width: 600px) {
+  .about { padding-top: 72px; }
+  .about__title { font-size: 40px; }
+}

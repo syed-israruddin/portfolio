@@ -1,0 +1,323 @@
+.hero-header {
+  /* Intro: letters appear one by one, then everything else fades in */
+  --hh-intro-start: 250ms;
+  --hh-letter-stagger: 45ms;
+  --hh-letter-duration: 650ms;
+  --hh-rest-delay: calc(var(--hh-intro-start) + var(--hh-letters, 32) * var(--hh-letter-stagger) + 150ms);
+
+  /* Top bar footprint: its padding plus one line of 16px / 1.3 text */
+  --hh-bar-height: calc(24px + 16px * 1.3);
+
+  position: relative;
+  display: grid;
+  /* First and last rows keep the footprints of the top bar and the pill, which
+     are both pinned to the viewport, so the hero composition is unchanged */
+  grid-template-rows: var(--hh-bar-height) 1fr var(--glass-nav-height);
+  min-height: 100svh;
+  padding: 0 var(--hh-gutter) var(--glass-nav-offset);
+  color: var(--hh-text);
+}
+
+/* Top bar: pinned to the top of the viewport on every section */
+.hero-header__bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px var(--hh-gutter) 0;
+  pointer-events: none; /* only the links take clicks, not the empty space between them */
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+}
+
+/* Soft blur behind the bar, fading out downwards, so content scrolling under
+   it doesn't collide with the text (colour is untouched, so the glow shows through) */
+.hero-header__bar::before {
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+  content: "";
+}
+
+.hero-header__identity,
+.hero-header__email {
+  color: var(--hh-text);
+  opacity: .6;
+  pointer-events: auto;
+  transition: opacity 200ms ease;
+}
+
+.hero-header__identity:hover,
+.hero-header__email:hover,
+.hero-header__identity:focus-visible,
+.hero-header__email:focus-visible { opacity: 1; }
+
+.hero-header__content {
+  grid-row: 2; /* the bar and pill above/below are pinned, so place this explicitly */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 32px;
+  text-align: center;
+}
+
+.hero-header__title {
+  margin: 0;
+  color: var(--hh-title);
+  font-size: 76px;
+  font-weight: 550;
+  line-height: 1.01;
+  letter-spacing: -.02em;
+}
+
+.hero-header__word { display: inline-block; white-space: nowrap; }
+
+/*
+ * Ripple: the hovered letter widens from 95 to 120 and its neighbours lift a
+ * little. Widening is quick; settling back is slow, so letters the cursor has
+ * passed over stay wide for a moment and fade back one after another.
+ */
+.hero-header__letter {
+  --hh-wdth: 95;
+  display: inline-block;
+  font-variation-settings: "ROND" 100, "opsz" 76, "wdth" var(--hh-wdth);
+  /* Release: used when a letter returns to rest */
+  transition: font-variation-settings 1600ms cubic-bezier(.33, 0, .2, 1);
+}
+
+@media (hover: hover) {
+  .hero-header__letter:hover,
+  .hero-header__letter:has(+ :hover),
+  .hero-header__letter:hover + .hero-header__letter,
+  .hero-header__letter:has(+ * + :hover),
+  .hero-header__letter:hover + * + .hero-header__letter {
+    /* Attack: used when a letter widens */
+    transition-duration: 450ms;
+    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .hero-header__letter:hover { --hh-wdth: 120; }
+  .hero-header__letter:has(+ :hover),
+  .hero-header__letter:hover + .hero-header__letter { --hh-wdth: 108; }
+  .hero-header__letter:has(+ * + :hover),
+  .hero-header__letter:hover + * + .hero-header__letter { --hh-wdth: 100; }
+}
+
+/* Intro */
+.hero-header__letter {
+  animation: hh-letter-in var(--hh-letter-duration) cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--hh-intro-start) + var(--i, 0) * var(--hh-letter-stagger));
+}
+
+/* `backwards`, not `both`: the fade holds its start state during the delay but
+   lets go once it's done. A finished animation that stays applied keeps the top
+   bar a separate compositing layer, which stops its backdrop blur reaching the
+   page behind it. */
+.hero-header__bar,
+.hero-header__intro,
+.glass-nav {
+  animation: hh-fade-in 900ms cubic-bezier(.33, 0, .2, 1) var(--hh-rest-delay) backwards;
+}
+
+@keyframes hh-letter-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(.18em); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes hh-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-header__letter { transition: none; }
+  .hero-header__letter,
+  .hero-header__bar,
+  .hero-header__intro,
+  .glass-nav,
+  .typed-phrase__caret { animation: none; }
+}
+
+.hero-header__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hero-header__intro {
+  margin: 20px 0 0;
+  font-size: 19px;
+  font-weight: 450;
+  letter-spacing: -.006em;
+  line-height: 1.3;
+}
+
+.hero-header__intro strong { font-weight: 600; }
+
+/* Rotating end of the subtitle, typed and backspaced like a keyboard */
+.typed-phrase { white-space: nowrap; }
+
+.typed-phrase__caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -.17em;
+  border-radius: 1px;
+  background: currentColor;
+  animation: hh-caret-blink 1.05s steps(1) infinite;
+}
+
+/* Solid while keys are being pressed, blinking while idle */
+.typed-phrase__caret--typing { animation: none; }
+
+@keyframes hh-caret-blink {
+  50% { opacity: 0; }
+}
+
+/* Glass navigation — Figma node 757:853 (white 10% fill + Glass effect) */
+.glass-nav {
+  --glass-fill: rgba(255, 255, 255, .1);
+  --glass-filter: blur(2px); /* frost only; refraction swaps in an SVG filter */
+  /* Shared by the pill's width and the items' slide, so they move as one */
+  --glass-move: 560ms cubic-bezier(.22, 1, .36, 1);
+
+  /* Pinned to the bottom of the viewport on every section */
+  position: fixed;
+  right: 0;
+  bottom: var(--glass-nav-offset);
+  left: 0;
+  z-index: 50;
+  width: max-content;
+  margin-inline: auto;
+  overflow: hidden; /* clips the items hidden by the small pill */
+  border-radius: 999px;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  transition:
+    width var(--glass-move),
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Light −45° at 80%: before the canvas light map is ready (or without JS),
+   fall back to an even hairline rim. */
+.glass-nav::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+/* End caps stay round at any width; the middle column stretches between them */
+.glass-nav--lit::before {
+  border: 0;
+  background:
+    var(--glass-light-left) left top / var(--glass-cap) 100% no-repeat,
+    var(--glass-light-right) right top / var(--glass-cap) 100% no-repeat,
+    var(--glass-light-middle) center top / calc(100% - 2 * var(--glass-cap) + 2px) 100% no-repeat;
+}
+
+.glass-nav__defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.glass-nav ul {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 41px;
+  width: max-content; /* keeps its full width while the pill around it shrinks */
+  margin: 0;
+  padding: 0 27px;
+  list-style: none;
+  transition: transform var(--glass-move);
+}
+
+.glass-nav a {
+  display: block;
+  padding-block: 20px;
+  color: var(--hh-text);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 21px;
+  opacity: .9;
+  /* Leaving: the word eases back to its normal width more slowly than it grew */
+  font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 100;
+  transition:
+    opacity 250ms ease,
+    color 300ms ease,
+    font-variation-settings 1000ms cubic-bezier(.33, 0, .2, 1);
+}
+
+/* Hovering (or tabbing to) an item stretches the whole word out, like the titles'
+   ripple, so it reads as highlighted; the pill grows with it. Mouse only for hover,
+   so a tap on a phone doesn't leave a word stuck wide. */
+.glass-nav a:focus-visible {
+  font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 120;
+  transition:
+    opacity 250ms ease,
+    color 300ms ease,
+    font-variation-settings 450ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (hover: hover) {
+  .glass-nav a:hover {
+    font-variation-settings: "ROND" 100, "opsz" 20, "wdth" 120;
+    transition:
+      opacity 250ms ease,
+      color 300ms ease,
+      font-variation-settings 450ms cubic-bezier(.22, 1, .36, 1);
+  }
+}
+
+/* Small pill: only the current section's item shows */
+.glass-nav--collapsed a:not(.glass-nav__link--active) { opacity: 0; pointer-events: none; }
+
+.glass-nav a:hover { opacity: 1; }
+
+.glass-nav__link--active { color: #fff; opacity: 1; }
+
+/* Over a white surface (the resume page): brighter glass, dark red text, and a faint
+   edge and shadow in place of the white rim, which disappears against white */
+.glass-nav--on-light {
+  background-color: rgba(255, 255, 255, .55);
+  box-shadow: inset 0 0 0 1px rgba(39, 0, 0, .08), 0 8px 24px rgba(39, 0, 0, .16);
+}
+
+.glass-nav--on-light a { color: rgba(39, 0, 0, .7); }
+.glass-nav--on-light .glass-nav__link--active { color: var(--hh-bg); }
+
+.hero-header a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+
+/* Not in Figma (desktop frame only): tablet and phone adaptations */
+@media (max-width: 767px) {
+  .hero-header { --hh-bar-height: calc(20px + 14px * 1.3 * 2 + 2px); padding-bottom: var(--glass-nav-offset); }
+  .hero-header__bar { flex-direction: column; align-items: flex-start; gap: 2px; padding-top: 20px; font-size: 14px; }
+  .hero-header__title { font-size: min(76px, 10vw); }
+  .hero-header__intro { max-width: 34ch; margin-top: 16px; font-size: 16px; }
+  .glass-nav ul { gap: 32px; padding-inline: 24px; }
+  .glass-nav a { padding-block: 17px; font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-nav,
+  .glass-nav ul,
+  .glass-nav a { transition: none; }
+}

@@ -1,0 +1,112 @@
+/* Resume — heading, two cream buttons (same look as "View Case Study") and a tilted CV preview */
+.resume {
+  --resume-step: 140ms;
+  --resume-fade: 560ms;
+  --resume-ease: cubic-bezier(.22, 1, .36, 1);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 140px var(--hh-gutter) 0;
+  color: var(--hh-title);
+  text-align: center;
+}
+
+/* Same type as the About heading */
+.resume__title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 550;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 32px;
+  margin-top: 56px;
+}
+
+/* Matches .work__cta: cream with red text, fading to red with cream text */
+.resume__button {
+  display: inline-grid;
+  height: 60px;
+  padding: 0 27px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--hh-accent);
+  background-color: var(--hh-title);
+  font-size: 16px;
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -.02em;
+  transition:
+    color 300ms ease,
+    background-color 300ms ease,
+    transform 250ms var(--resume-ease);
+}
+
+.resume__button:hover,
+.resume__button:focus-visible {
+  color: var(--hh-title);
+  background-color: var(--hh-accent);
+}
+
+.resume__button:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 3px; }
+.resume__button:active { transform: scale(.97); }
+
+/* ---------- The CV: a tilted page that straightens a touch on hover ---------- */
+.resume__preview {
+  display: block;
+  width: min(100%, 600px);
+  margin-top: 72px;
+  rotate: -4deg; /* square corners, like a printed page */
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .35);
+  transition:
+    opacity var(--resume-fade) ease calc(2 * var(--resume-step)),
+    rotate 800ms var(--resume-ease),
+    translate 800ms var(--resume-ease);
+}
+
+.resume__preview { position: relative; }
+.resume__preview img { display: block; width: 100%; height: auto; }
+
+/* Covers just the white sheet in the PNG (1190 × 1684: dark band 183px tall, ~14px dark edge) */
+.resume__page-area { position: absolute; inset: 10.9% 1.2% .9%; }
+.resume__preview:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 6px; }
+
+@media (hover: hover) {
+  .resume__preview:hover { rotate: -1.5deg; translate: 0 -6px; }
+}
+
+/* ---------- First-view fade: heading, buttons, then the CV ---------- */
+.resume__title,
+.resume__actions,
+.resume__preview { opacity: 0; }
+
+.resume__title { transition: opacity var(--resume-fade) ease; }
+.resume__actions { transition: opacity var(--resume-fade) ease var(--resume-step); }
+
+.resume--revealed :is(.resume__title, .resume__actions, .resume__preview) { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .resume__title,
+  .resume__actions,
+  .resume__button,
+  .resume__preview { transition-duration: 0s; transition-delay: 0s; }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 900px) {
+  .resume { padding-top: 96px; }
+}
+
+@media (max-width: 600px) {
+  .resume { padding-top: 72px; }
+  .resume__title { font-size: 40px; }
+  .resume__actions { gap: 12px; margin-top: 40px; }
+  .resume__button { height: 54px; padding-inline: 24px; }
+  .resume__preview { margin-top: 56px; rotate: -3deg; }
+}
