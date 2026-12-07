@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ImageCarousel } from "@/components/case-study/image-carousel";
 import { BetterboxdCaseStudyContent } from "@/components/case-study/betterboxd-case-study-content";
+import { RippleText } from "@/components/ripple-text";
 import type { Project } from "@/content/projects";
 
 type CaseStudyLayoutProps = {
@@ -21,9 +22,11 @@ export function CaseStudyLayout({ project }: CaseStudyLayoutProps) {
 
     return (
       <main className="case-study case-study--metadata">
-        <header className="case-study-metadata">
+        <header className="case-study-metadata" data-glow-anchor>
           <div className="case-study-metadata__content">
-            <h1>{project.name}</h1>
+            <h1>
+              <RippleText text={project.name} />
+            </h1>
             <p className="case-study-metadata__summary">{metadata.summary}</p>
             <dl
               className={`case-study-metadata__details ${

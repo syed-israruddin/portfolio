@@ -180,11 +180,16 @@ function supportsSvgBackdropFilter() {
   return Boolean(brands?.some(({ brand }) => brand === "Chromium"));
 }
 
-export function GlassNav() {
+/**
+ * On the home page the items jump to its sections. On another page (a case study),
+ * pass `current`: the items link back to the home page's sections and that item stays
+ * highlighted (the small pill shows it while scrolling down).
+ */
+export function GlassNav({ current }: { current?: NavLabel } = {}) {
   const navRef = useRef<HTMLElement>(null);
   const filterId = `glass-${useId().replace(/:/g, "")}`;
   const [maps, setMaps] = useState<Maps | null>(null);
-  const [active, setActive] = useState<NavLabel | null>(null);
+  const [active, setActive] = useState<NavLabel | null>(current ?? null);
   const linkRefs = useRef(new Map<NavLabel, HTMLAnchorElement>());
   /* While a pill click is scrolling the page, the clicked item stays active:
      without this the scroll spy flicks back to the section being scrolled past. */
@@ -215,6 +220,7 @@ export function GlassNav() {
 
   /* Scroll spy for in-page sections: Work is active while its section fills the view */
   useEffect(() => {
+    if (current) return; // another page: nothing here to track
     const sections = navigation
       .filter((item) => item.href.startsWith("#"))
       .map((item) => ({ label: item.label, element: document.querySelector<HTMLElement>(item.href) }))
@@ -248,7 +254,7 @@ export function GlassNav() {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, []);
+  }, [current]);
 
   /* Areas marked `data-pill-open` (the footer) open the pill fully once they're well into view */
   useEffect(() => {
@@ -376,6 +382,7 @@ export function GlassNav() {
       setTapOpen(true);
       return;
     }
+    if (current) return; // a link back to the home page
     setActive(item.label);
     if (!item.href.startsWith("#")) return;
     const target = document.querySelector<HTMLElement>(item.href);
@@ -516,9 +523,9 @@ export function GlassNav() {
                 if (link) linkRefs.current.set(item.label, link);
                 else linkRefs.current.delete(item.label);
               }}
-              href={item.href}
+              href={current ? `/${item.href}` : item.href}
               className={active === item.label ? "glass-nav__link--active" : undefined}
-              aria-current={active === item.label ? (item.href.startsWith("#") ? "location" : "page") : undefined}
+              aria-current={active === item.label ? (current ? "true" : "location") : undefined}
               onClick={(event) => onNavigate(event, item)}
             >
               {item.label}

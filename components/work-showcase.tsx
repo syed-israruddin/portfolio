@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProjectBySlug } from "@/content/projects";
+import { ArrowIcon } from "./arrow-icon";
 import { RippleText } from "./ripple-text";
 import "./work-showcase.css";
 
@@ -77,14 +78,6 @@ const workProjects: WorkProject[] = [
     ],
   },
 ];
-
-function Arrow({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg width="18" height="17" viewBox="0 0 13 12" fill="none" aria-hidden="true" style={direction === "left" ? { transform: "scaleX(-1)" } : undefined}>
-      <path d="M1 6h10.5M7 1.5 11.5 6 7 10.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 export function WorkShowcase() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -222,7 +215,7 @@ export function WorkShowcase() {
         {/* Arrows flank the progress pill in one row, above the text (as in Figma) */}
         <div className="work__pager">
           <button type="button" className="work__arrow work__arrow--prev" onClick={() => step(-1)} aria-label="Previous project">
-            <Arrow direction="left" />
+            <ArrowIcon direction="left" />
           </button>
           <div className="work__indicators">
             {workProjects.map((project, index) => (
@@ -237,7 +230,7 @@ export function WorkShowcase() {
             ))}
           </div>
           <button type="button" className="work__arrow work__arrow--next" onClick={() => step(1)} aria-label="Next project">
-            <Arrow direction="right" />
+            <ArrowIcon direction="right" />
           </button>
         </div>
 

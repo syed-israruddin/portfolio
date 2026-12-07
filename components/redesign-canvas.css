@@ -72,6 +72,11 @@
  */
 .ripple-text__word { display: inline-block; white-space: nowrap; }
 
+/* Line breaks pinned where they fell at rest (RippleText measures them), so a
+   stretched line runs a little long instead of dropping its last word */
+.ripple-text--pinned { white-space: nowrap; }
+.ripple-text__space[data-break]::after { content: "\A"; white-space: pre; }
+
 .ripple-text__letter {
   --ripple-wdth: 95;
   display: inline-block;

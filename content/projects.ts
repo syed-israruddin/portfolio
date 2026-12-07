@@ -44,6 +44,9 @@ export type Project = {
 
 export type ProjectWithOverview = Project & { overview: ProjectOverview };
 
+/* Case studies moved onto the redesign's canvas (the rest keep the old look for now) */
+export const redesignedCaseStudies = new Set(["betterboxd"]);
+
 export const projects: Project[] = [
   {
     slug: "omawe",

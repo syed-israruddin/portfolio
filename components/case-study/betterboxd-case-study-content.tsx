@@ -1,3 +1,6 @@
+import { ArrowIcon } from "@/components/arrow-icon";
+import { RippleText } from "@/components/ripple-text";
+import { CaseStudyAccordion } from "./case-study-accordion";
 import { CaseStudyImageViewer } from "./case-study-image-viewer";
 
 function CaseStudyFigure({
@@ -30,11 +33,11 @@ export function BetterboxdCaseStudyContent() {
     <div className="case-study-sections">
       <section className="case-study-section case-study-section--accordion">
         <div className="case-study-section__content">
-          <div className="case-study-accordion">
+          <CaseStudyAccordion>
             <details className="case-study-accordion__item" open>
               <summary>
-                <h2 id="betterboxd-project-overview">Project Overview</h2>
-                <span aria-hidden="true" className="case-study-accordion__chevron">›</span>
+                <h2 id="betterboxd-project-overview"><RippleText text="Project Overview" /></h2>
+                <span aria-hidden="true" className="case-study-accordion__chevron"><ArrowIcon /></span>
               </summary>
               <div
                 className="case-study-accordion__panel case-study-section__content--detailed"
@@ -103,8 +106,8 @@ export function BetterboxdCaseStudyContent() {
 
             <details className="case-study-accordion__item">
               <summary>
-                <h2 id="betterboxd-journaling-experience">The Main Journaling Experience</h2>
-                <span aria-hidden="true" className="case-study-accordion__chevron">›</span>
+                <h2 id="betterboxd-journaling-experience"><RippleText text="The Main Journaling Experience" /></h2>
+                <span aria-hidden="true" className="case-study-accordion__chevron"><ArrowIcon /></span>
               </summary>
               <div
                 className="case-study-accordion__panel case-study-section__content--detailed"
@@ -271,8 +274,8 @@ export function BetterboxdCaseStudyContent() {
 
             <details className="case-study-accordion__item">
               <summary>
-                <h2>Designing the Entry into Journaling</h2>
-                <span aria-hidden="true" className="case-study-accordion__chevron">›</span>
+                <h2><RippleText text="Designing the Entry into Journaling" /></h2>
+                <span aria-hidden="true" className="case-study-accordion__chevron"><ArrowIcon /></span>
               </summary>
               <div className="case-study-accordion__panel case-study-section__content--detailed">
                 <article className="case-study-subsection">
@@ -355,8 +358,8 @@ export function BetterboxdCaseStudyContent() {
 
             <details className="case-study-accordion__item">
               <summary>
-                <h2>Simplifying Search</h2>
-                <span aria-hidden="true" className="case-study-accordion__chevron">›</span>
+                <h2><RippleText text="Simplifying Search" /></h2>
+                <span aria-hidden="true" className="case-study-accordion__chevron"><ArrowIcon /></span>
               </summary>
               <div className="case-study-accordion__panel case-study-section__content--detailed">
                 <article className="case-study-subsection">
@@ -397,8 +400,8 @@ export function BetterboxdCaseStudyContent() {
 
             <details className="case-study-accordion__item">
               <summary>
-                <h2>Reflections &amp; Takeaways</h2>
-                <span aria-hidden="true" className="case-study-accordion__chevron">›</span>
+                <h2><RippleText text="Reflections & Takeaways" /></h2>
+                <span aria-hidden="true" className="case-study-accordion__chevron"><ArrowIcon /></span>
               </summary>
               <div className="case-study-accordion__panel case-study-section__content--detailed">
                 <article className="case-study-subsection">
@@ -477,7 +480,7 @@ export function BetterboxdCaseStudyContent() {
                 </article>
               </div>
             </details>
-          </div>
+          </CaseStudyAccordion>
         </div>
       </section>
     </div>

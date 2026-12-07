@@ -1,0 +1,310 @@
+/*
+ * Redesigned case study (Betterboxd): the same markup as before, restyled with the
+ * portfolio design system on the home page's maroon canvas. Every rule is scoped to
+ * `.case-study-redesign`, so the case studies still on the old look are untouched.
+ */
+/* Set on the canvas, where the page gutter (--hh-gutter) is defined */
+.case-study-redesign .redesign-canvas {
+  --cs-column: 740px;
+  /* Side padding that keeps the 740px column centred, and never less than the page gutter */
+  --cs-inline: max(var(--hh-gutter), calc((100% - var(--cs-column)) / 2));
+  --cs-ease: cubic-bezier(.22, 1, .36, 1);
+  --cs-text-soft: rgba(255, 246, 245, .85);
+  --cs-text-quiet: rgba(255, 246, 245, .75);
+  --cs-line: rgba(255, 235, 235, .16);
+  --cs-glass: rgba(255, 255, 255, .1);
+  --cs-glass-hover: rgba(255, 255, 255, .18);
+}
+
+/* One family everywhere: the old page set a font on each element */
+.case-study-redesign :is(h1, h2, h3, p, li, dt, dd, blockquote, figcaption, button) {
+  font-family: inherit;
+  font-style: normal;
+}
+
+.case-study-redesign :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--hh-title);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.case-study-redesign .case-study--metadata { min-height: 0; padding: 0; }
+
+/* ---------- Header: name, summary and the project details ---------- */
+.case-study-redesign .case-study-metadata {
+  padding: 140px var(--cs-inline) 56px;
+  color: var(--hh-text);
+}
+
+.case-study-redesign .case-study-metadata__content { gap: 0; }
+
+/* Display type, as the home page's hero title */
+.case-study-redesign .case-study-metadata h1 {
+  color: var(--hh-title);
+  font-size: 76px;
+  font-weight: 550;
+  line-height: 1.01;
+  letter-spacing: -.02em;
+}
+
+.case-study-redesign .case-study-metadata__summary {
+  max-width: 600px;
+  margin-top: 24px;
+  color: var(--hh-text);
+  font-size: 19px;
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: -.006em;
+}
+
+/* A faint panel, like the Designer's Eye area: no hard border */
+.case-study-redesign .case-study-metadata__details {
+  gap: 12px;
+  margin: 40px 0 0;
+  padding: 20px 24px;
+  border: 1px solid rgba(255, 235, 235, .12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.case-study-redesign .case-study-metadata__details--extended { column-gap: 32px; }
+.case-study-redesign .case-study-metadata__details div { gap: 6px; }
+
+.case-study-redesign .case-study-metadata__details :is(dt, dd) {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: -.006em;
+}
+
+.case-study-redesign .case-study-metadata__details dt {
+  color: var(--cs-text-quiet);
+  font-weight: 450;
+  text-transform: none;
+}
+
+.case-study-redesign .case-study-metadata__details dd { color: var(--hh-text); font-weight: 400; }
+
+/* ---------- Hero carousel ---------- */
+.case-study-redesign .image-carousel {
+  --carousel-card-width: min(var(--cs-column), calc(100vw - var(--hh-gutter) * 2));
+  --carousel-gap: 24px;
+}
+
+.case-study-redesign .image-carousel__slide {
+  border: 0;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .035);
+}
+
+.case-study-redesign .image-carousel__placeholder { background: transparent; }
+.case-study-redesign .image-carousel__slide-viewer:focus-visible { outline-color: var(--hh-title); outline-offset: -6px; border-radius: 24px; }
+
+.case-study-redesign .image-carousel__controls {
+  width: var(--carousel-card-width);
+  margin-top: 16px;
+  gap: 16px;
+}
+
+/* Round glass arrows, as the home page's project pager */
+.case-study-redesign :is(.image-carousel__controls button, .case-study-image-viewer__navigation) {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--hh-title);
+  background: var(--cs-glass);
+  transition: background-color 200ms ease, transform 200ms var(--cs-ease), opacity 200ms ease;
+}
+
+.case-study-redesign :is(.image-carousel__controls button, .case-study-image-viewer__navigation):is(:hover, :focus-visible):not(:disabled) {
+  color: var(--hh-title);
+  background: var(--cs-glass-hover);
+}
+
+.case-study-redesign :is(.image-carousel__controls button, .case-study-image-viewer__navigation):active:not(:disabled) { transform: scale(.94); }
+.case-study-redesign .case-study-image-viewer__navigation:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
+.case-study-redesign :is(.image-carousel__controls button, .case-study-image-viewer__navigation):disabled { opacity: .35; }
+
+/* ---------- Accordion ---------- */
+.case-study-redesign .case-study-section {
+  padding: 64px var(--cs-inline) 0;
+  color: var(--hh-text);
+}
+
+.case-study-redesign .case-study-accordion { border-top: 1px solid var(--cs-line); }
+.case-study-redesign .case-study-accordion__item { border-bottom: 1px solid var(--cs-line); }
+
+.case-study-redesign .case-study-accordion__item summary {
+  min-height: 112px;
+  padding: 28px 0;
+}
+
+.case-study-redesign .case-study-accordion__item summary:focus-visible { outline-offset: -2px; }
+
+/* Section headings: title type with the hover width ripple */
+.case-study-redesign .case-study-section .case-study-accordion__item h2 {
+  min-width: 0; /* a stretched line runs into the gap rather than pushing the arrow */
+  color: var(--hh-title);
+  font-family: inherit;
+  font-style: normal;
+  font-size: 36px;
+  font-weight: 550;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+/* The arrow in a round glass button; it turns to point down when the section is open */
+.case-study-redesign .case-study-accordion__chevron {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-left: 24px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hh-title);
+  background: var(--cs-glass);
+  font-size: 0;
+  transition: background-color 200ms ease, transform 560ms var(--cs-ease);
+}
+
+.case-study-redesign .case-study-accordion__item summary:hover .case-study-accordion__chevron { background: var(--cs-glass-hover); }
+.case-study-redesign .case-study-accordion__item[open] .case-study-accordion__chevron { transform: rotate(90deg); }
+/* Closing (CaseStudyAccordion): the arrow turns back as soon as the panel starts to fold */
+.case-study-redesign .case-study-accordion__item.is-closing .case-study-accordion__chevron { transform: none; }
+
+/*
+ * Panel text: on opening, each block (heading, paragraph, quote, figure) drifts up a
+ * few pixels out of a soft blur, one after another; on closing it fades out quickly
+ * while the panel folds away. Only the first few blocks are staggered, so nothing
+ * further down waits long.
+ */
+.case-study-redesign .case-study-accordion__panel > :not(.case-study-subsection),
+.case-study-redesign .case-study-accordion__panel > .case-study-subsection > * {
+  transition: opacity 200ms ease, translate 200ms ease;
+}
+
+.case-study-redesign .case-study-accordion__item:is(:not([open]), .is-closing) .case-study-accordion__panel > :not(.case-study-subsection),
+.case-study-redesign .case-study-accordion__item:is(:not([open]), .is-closing) .case-study-accordion__panel > .case-study-subsection > * {
+  opacity: 0;
+  translate: 0 -4px;
+}
+
+.case-study-redesign .case-study-accordion__item[open] .case-study-accordion__panel > :not(.case-study-subsection),
+.case-study-redesign .case-study-accordion__item[open] .case-study-accordion__panel > .case-study-subsection > * {
+  animation: cs-panel-text-in 640ms var(--cs-ease) backwards;
+  animation-delay: calc(120ms + var(--cs-block, 0) * 80ms + var(--cs-stagger, 0) * 45ms);
+}
+
+.case-study-redesign .case-study-accordion__panel > :nth-child(2) { --cs-block: 1; }
+.case-study-redesign .case-study-accordion__panel > :nth-child(n + 3) { --cs-block: 2; }
+.case-study-redesign .case-study-subsection > :nth-child(2) { --cs-stagger: 1; }
+.case-study-redesign .case-study-subsection > :nth-child(3) { --cs-stagger: 2; }
+.case-study-redesign .case-study-subsection > :nth-child(4) { --cs-stagger: 3; }
+.case-study-redesign .case-study-subsection > :nth-child(n + 5) { --cs-stagger: 4; }
+
+@keyframes cs-panel-text-in {
+  from { opacity: 0; translate: 0 10px; filter: blur(3px); }
+}
+
+.case-study-redesign .case-study-accordion__panel {
+  gap: 48px;
+  padding: 8px 0 88px;
+}
+
+.case-study-redesign .case-study-subsection { gap: 16px; }
+
+.case-study-redesign .case-study-section h3 {
+  color: var(--hh-title);
+  font-size: 23px;
+  font-weight: 550;
+  line-height: 30px;
+  letter-spacing: -.01em;
+}
+
+/* Long reading copy, as the About letter */
+.case-study-redesign .case-study-section :is(p, li) {
+  color: var(--cs-text-soft);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.case-study-redesign .case-study-section ul { gap: 6px; }
+.case-study-redesign .case-study-section li::marker { color: var(--cs-text-quiet); }
+
+/* Pull statements: larger and brighter, set off by space rather than a rule */
+.case-study-redesign .case-study-section .case-study-quote {
+  max-width: 640px;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+  color: var(--hh-title);
+  font-family: inherit;
+  font-style: normal;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -.01em;
+}
+
+/* ---------- Figures ---------- */
+.case-study-redesign .case-study-figure { gap: 12px; margin: 0; }
+
+.case-study-redesign .case-study-image-viewer__trigger img {
+  border: 0;
+  border-radius: 24px;
+  transition: transform 800ms var(--cs-ease);
+}
+
+.case-study-redesign .case-study-image-viewer__trigger:focus-visible { border-radius: 24px; }
+
+@media (hover: hover) {
+  .case-study-redesign .case-study-figure .case-study-image-viewer__trigger:hover img { transform: translateY(-4px); }
+}
+
+.case-study-redesign :is(.case-study-figure, .case-study-image-viewer__figure) figcaption {
+  color: var(--cs-text-quiet);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -.006em;
+}
+
+/* Enlarged view: the maroon ground instead of grey */
+.case-study-redesign .case-study-image-viewer { background: rgba(39, 0, 0, .96); }
+.case-study-redesign .case-study-image-viewer__figure { gap: 12px; }
+.case-study-redesign .case-study-image-viewer__zoom { border-radius: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-study-redesign .case-study-accordion__item .case-study-accordion__panel > :not(.case-study-subsection),
+  .case-study-redesign .case-study-accordion__item .case-study-accordion__panel > .case-study-subsection > * { animation: none; transition: none; }
+  .case-study-redesign .case-study-accordion__chevron,
+  .case-study-redesign .case-study-image-viewer__trigger img,
+  .case-study-redesign :is(.image-carousel__controls button, .case-study-image-viewer__navigation) { transition: none; }
+}
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 900px) {
+  .case-study-redesign .case-study-metadata { padding-top: 120px; }
+}
+
+@media (max-width: 700px) {
+  /* Undo the old page's phone padding so the gutter rules here apply */
+  .case-study-redesign .case-study-metadata { padding: 112px var(--cs-inline) 40px; }
+  .case-study-redesign .case-study-section { padding: 48px var(--cs-inline) 0; }
+}
+
+@media (max-width: 600px) {
+  .case-study-redesign .case-study-metadata h1 { font-size: min(76px, 16vw); }
+  .case-study-redesign .case-study-metadata__summary { margin-top: 16px; font-size: 16px; }
+  .case-study-redesign .case-study-metadata__details { margin-top: 32px; padding: 16px 20px; }
+  .case-study-redesign .case-study-accordion__item summary { min-height: 88px; padding: 20px 0; }
+  .case-study-redesign .case-study-section .case-study-accordion__item h2 { font-size: 32px; line-height: 1.1; }
+  .case-study-redesign .case-study-accordion__chevron { width: 40px; height: 40px; margin-left: 16px; }
+  .case-study-redesign .case-study-accordion__panel { gap: 40px; padding: 4px 0 64px; }
+  .case-study-redesign .case-study-section h3 { font-size: 20px; line-height: 26px; }
+  .case-study-redesign .case-study-section .case-study-quote { font-size: 23px; line-height: 30px; }
+  .case-study-redesign .case-study-image-viewer__trigger img { border-radius: 16px; }
+  .case-study-redesign .image-carousel__slide { border-radius: 16px; }
+}
