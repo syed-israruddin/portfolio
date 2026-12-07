@@ -304,7 +304,8 @@
 .glass-nav--on-light a { color: rgba(39, 0, 0, .7); }
 .glass-nav--on-light .glass-nav__link--active { color: var(--hh-bg); }
 
-.hero-header a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.hero-header a:focus-visible,
+.hero-header__bar a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 
 /* Not in Figma (desktop frame only): tablet and phone adaptations */
 @media (max-width: 767px) {

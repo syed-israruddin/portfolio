@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowIcon } from "@/components/arrow-icon";
 import { CaseStudyImageViewer } from "./case-study-image-viewer";
 
 type ImageCarouselProps = {
@@ -115,7 +116,7 @@ export function ImageCarousel({ initialIndex = 0, projectName, slides }: ImageCa
           onClick={() => scrollToSlide(activeIndex - 1)}
           type="button"
         >
-          ←
+          <ArrowIcon direction="left" />
         </button>
         <button
           aria-label="Show next image"
@@ -123,7 +124,7 @@ export function ImageCarousel({ initialIndex = 0, projectName, slides }: ImageCa
           onClick={() => scrollToSlide(activeIndex + 1)}
           type="button"
         >
-          →
+          <ArrowIcon />
         </button>
       </div>
     </section>

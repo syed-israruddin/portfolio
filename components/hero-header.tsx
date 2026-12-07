@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Fragment } from "react";
 import { GlassNav } from "./glass-nav";
+import { TopBar } from "./top-bar";
 import { TypedPhrase } from "./typed-phrase";
 import "./hero-header.css";
 
@@ -27,14 +27,7 @@ export function HeroHeader() {
       aria-labelledby="hero-header-title"
       style={{ ["--hh-letters" as string]: letterCount }}
     >
-      <header className="hero-header__bar">
-        <Link className="hero-header__identity" href="/">
-          Syed Israruddin • Product Designer
-        </Link>
-        <a className="hero-header__email" href="mailto:hello@syedisraruddin.com">
-          hello@syedisraruddin.com
-        </a>
-      </header>
+      <TopBar />
 
       <div className="hero-header__content">
         <h1 id="hero-header-title" className="hero-header__title">

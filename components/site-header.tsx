@@ -10,13 +10,16 @@ const navigation = [
   { href: "/#resume", label: "Resume" },
 ];
 
+const redesignedPaths = new Set(["/work/betterboxd"]);
+
 /**
  * Header for the pages that haven't been redesigned yet (the case studies and
  * the old /resume page). The home page draws its own top bar and glass pill.
  */
 export function SiteHeader() {
   const pathname = usePathname();
-  if (pathname === "/") return null;
+  // The home page and the redesigned case studies draw their own top bar and glass pill
+  if (pathname === "/" || redesignedPaths.has(pathname)) return null;
 
   const activeLabel = pathname === "/resume" ? "Resume" : pathname.startsWith("/work/") ? "Work" : null;
 
