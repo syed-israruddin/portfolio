@@ -13,13 +13,15 @@ type WorkProject = {
   name: string;
   subtitle: string;
   body: string;
-  /* [front, back] — the front phone overlaps the back one */
+  /* [front, back] — the front device overlaps the back one */
   phones: [Phone, Phone];
+  /* iPad apps show landscape tablet mockups instead of phones */
+  device?: "phone" | "tablet";
   /* Shown beside the case study button when the app is live */
   appStore?: { alt: string; href: string };
 };
 
-/* Figma node 764:1489. Betterboxd leads. */
+/* Figma node 764:1489. Betterboxd leads, then Digitale. */
 const workProjects: WorkProject[] = [
   {
     slug: "betterboxd",
@@ -30,6 +32,18 @@ const workProjects: WorkProject[] = [
       { src: "/assets/work-betterboxd-journal.webp", alt: "Betterboxd journal entry for Interstellar with written and voice reflections" },
       { src: "/assets/work-betterboxd-prompt.webp", alt: "Betterboxd guided journaling prompt asking what part of the story stayed with you" },
     ],
+  },
+  {
+    slug: "digitale",
+    name: "Digitale",
+    subtitle: "Rethinking how families navigate the digital world together.",
+    body: "While parental control apps focus on restrictions and monitoring, Digitale helps parents and children build healthier digital habits through guided conversations, shared agreements and regular reflection.",
+    device: "tablet",
+    phones: [
+      { src: "/assets/work-digitale-check-in.png", alt: "Digitale check-in asking how the family’s Mindful Sharing deal has been going" },
+      { src: "/assets/work-digitale-story.png", alt: "Digitale illustrated story page about a family sharing a photo" },
+    ],
+    appStore: { alt: "Download Digitale on the App Store", href: "https://apps.apple.com/us/app/digitale/id6835331964" },
   },
   {
     slug: "omawe",
@@ -267,6 +281,7 @@ export function WorkShowcase() {
               {workProjects.flatMap((project, index) => {
                 const state = shown(index) ? " is-active" : index === previous ? " is-leaving" : "";
                 const [front, back] = project.phones;
+                const tablet = project.device === "tablet";
                 return [
                   { slot: "back", phone: back },
                   { slot: "front", phone: front },
@@ -275,12 +290,20 @@ export function WorkShowcase() {
                   <Link
                     key={`${project.slug}-${slot}`}
                     href={`/work/${project.slug}`}
-                    className={`work__phone work__phone--${slot}${state}`}
+                    className={`work__phone work__phone--${slot}${tablet ? " work__phone--tablet" : ""}${state}`}
                     aria-hidden="true"
                     tabIndex={-1}
                     draggable={false}
                   >
-                    <Image src={phone.src} alt={phone.alt} width={491} height={1013} sizes="220px" priority={index === 0} draggable={false} />
+                    <Image
+                      src={phone.src}
+                      alt={phone.alt}
+                      width={tablet ? 1056 : 491}
+                      height={tablet ? 766 : 1013}
+                      sizes={tablet ? "440px" : "220px"}
+                      priority={index === 0}
+                      draggable={false}
+                    />
                   </Link>
                 ));
               })}

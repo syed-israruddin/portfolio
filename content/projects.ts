@@ -184,6 +184,14 @@ export const projects: Project[] = [
     },
   },
   {
+    slug: "digitale",
+    name: "Digitale",
+    caseStudy: {
+      metaTitle: "Digitale Case Study — Syed Israruddin",
+      metaDescription: "A product design case study for Digitale, an iPad app that helps families build healthier digital habits together.",
+    },
+  },
+  {
     slug: "cook-or-cooked",
     name: "Cook or Cooked",
     caseStudy: {
