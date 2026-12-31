@@ -10,7 +10,7 @@ const navigation = [
   { href: "#resume", label: "Resume" },
 ] as const;
 
-type NavLabel = (typeof navigation)[number]["label"];
+export type NavLabel = (typeof navigation)[number]["label"];
 
 /*
  * The pill's light and displacement maps are drawn once per height as three
@@ -85,11 +85,13 @@ function fitFilter(nav: HTMLElement | null, { filter, middle, right }: FilterPar
 }
 
 /**
- * On the home page the items jump to its sections. On another page (a case study),
- * pass `current`: the items link back to the home page's sections and that item stays
- * highlighted (the small pill shows it while scrolling down).
+ * On the home page the items jump to its sections. On any other page, pass `current`:
+ * the items link back to the home page's sections and that item stays highlighted (the
+ * small pill shows it while scrolling down). `null` is another page with no item of its
+ * own (a 404), where the pill stays open.
  */
-export function GlassNav({ current }: { current?: NavLabel } = {}) {
+export function GlassNav({ current }: { current?: NavLabel | null } = {}) {
+  const onHomePage = current === undefined;
   const navRef = useRef<HTMLElement>(null);
   const filterId = `glass-${useId().replace(/:/g, "")}`;
   const [maps, setMaps] = useState<Maps | null>(null);
@@ -125,7 +127,7 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
 
   /* Scroll spy for in-page sections: Work is active while its section fills the view */
   useEffect(() => {
-    if (current) return; // another page: nothing here to track
+    if (!onHomePage) return; // nothing here to track
     const sections = navigation
       .filter((item) => item.href.startsWith("#"))
       .map((item) => ({ label: item.label, element: document.querySelector<HTMLElement>(item.href) }))
@@ -155,7 +157,7 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [current]);
+  }, [onHomePage]);
 
   /* Areas marked `data-pill-open` (the footer) open the pill fully once they're well into view */
   useEffect(() => {
@@ -318,7 +320,7 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
       setTapOpen(true);
       return;
     }
-    if (current) return; // a link back to the home page
+    if (!onHomePage) return; // a link back to the home page
     setActive(item.label);
     if (!item.href.startsWith("#")) return;
     const target = document.querySelector<HTMLElement>(item.href);
@@ -445,9 +447,9 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
                 if (link) linkRefs.current.set(item.label, link);
                 else linkRefs.current.delete(item.label);
               }}
-              href={current ? `/${item.href}` : item.href}
+              href={onHomePage ? item.href : `/${item.href}`}
               className={active === item.label ? "glass-nav__link--active" : undefined}
-              aria-current={active === item.label ? (current ? "true" : "location") : undefined}
+              aria-current={active === item.label ? (onHomePage ? "location" : "true") : undefined}
               onClick={(event) => onNavigate(event, item)}
             >
               {item.label}

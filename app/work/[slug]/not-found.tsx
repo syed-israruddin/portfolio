@@ -1,13 +1,11 @@
-import Link from "next/link";
+import { NotFoundMessage } from "@/components/not-found-message";
 
 export default function CaseStudyNotFound() {
   return (
-    <main className="case-study case-study--not-found">
-      <div className="case-study__content">
-        <p>404</p>
-        <h1>Case study not found.</h1>
-        <Link className="case-study__back" href="/#work">Back to selected works</Link>
-      </div>
-    </main>
+    <NotFoundMessage
+      title="Case study not found."
+      message="404: this case study doesn’t exist, or it has moved."
+      link={{ href: "/#work", label: "Back to selected works" }}
+    />
   );
 }

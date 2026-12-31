@@ -7,7 +7,6 @@ import { ResumeSection } from "@/components/resume-section";
 import { ToolkitSection } from "@/components/toolkit/toolkit-section";
 import { WorkShowcase } from "@/components/work-showcase";
 import "@/components/redesign-canvas.css";
-import { googleSansFlex } from "./fonts";
 
 export const metadata: Metadata = {
   title: "Syed Israruddin - Product Designer",
@@ -15,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <main className={`redesign ${googleSansFlex.variable}`}>
+    <main>
       <div className="redesign-canvas">
         <HeroGlow />
         <HeroHeader />

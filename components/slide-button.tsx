@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { ArrowIcon } from "./arrow-icon";
 import "./slide-button.css";
 
 const icons = {
@@ -17,6 +18,7 @@ const icons = {
       <path d="M22 30 49 3M33.5 3H49v15.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
+  back: <ArrowIcon direction="left" />,
 };
 
 type SlideButtonProps = Omit<ComponentProps<"a">, "href" | "children" | "className"> & {
@@ -26,7 +28,7 @@ type SlideButtonProps = Omit<ComponentProps<"a">, "href" | "children" | "classNa
 };
 
 /**
- * The redesign's main button: a cream pill with its icon in a red circle on the
+ * The site's main button: a cream pill with its icon in a red circle on the
  * left. On hover or keyboard focus the circle slides across, bounces off the
  * right edge and settles there, and the pill fills with its red behind it.
  *
