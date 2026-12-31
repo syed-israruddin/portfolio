@@ -16,6 +16,9 @@
   /* Pinned glass pill: height and gap from the bottom of the viewport */
   --glass-nav-height: 61px;
   --glass-nav-offset: 24px;
+  /* Glass surfaces: the pill and GlassPanel (liquid-glass.tsx has the light and refraction) */
+  --glass-fill: rgba(255, 255, 255, .1);
+  --glass-frost: blur(2px);
 
   position: relative;
   isolation: isolate;

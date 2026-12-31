@@ -1,0 +1,28 @@
+/* A pane of the navigation pill's glass, at any size (see liquid-glass.tsx) */
+.glass-panel {
+  --glass-filter: var(--glass-frost); /* frost only; refraction swaps in an SVG filter */
+
+  border-radius: var(--glass-radius);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* Before the light map is ready (or without JS): an even hairline rim */
+.glass-panel::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+/* The light map's corners stay as drawn; its edges stretch between them */
+.glass-panel--lit::before {
+  border: var(--glass-radius) solid transparent;
+  border-radius: 0;
+  border-image: var(--glass-light) var(--glass-slice) / var(--glass-radius) stretch;
+}
+
+.glass-panel__defs { position: absolute; width: 0; height: 0; overflow: hidden; }

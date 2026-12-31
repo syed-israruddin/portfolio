@@ -4,6 +4,7 @@ import { HeroGlow } from "@/components/hero-glow";
 import { HeroHeader } from "@/components/hero-header";
 import { RedesignFooter } from "@/components/redesign-footer";
 import { ResumeSection } from "@/components/resume-section";
+import { ToolkitSection } from "@/components/toolkit/toolkit-section";
 import { WorkShowcase } from "@/components/work-showcase";
 import "@/components/redesign-canvas.css";
 import { googleSansFlex } from "./fonts";
@@ -20,6 +21,7 @@ export default function HomePage() {
         <HeroHeader />
         <WorkShowcase />
         <AboutLetter />
+        <ToolkitSection />
         <ResumeSection />
         <RedesignFooter />
       </div>

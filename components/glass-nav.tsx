@@ -1,24 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, type MouseEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-
-/*
- * Figma "Glass" effect on node 757:853
- *   Light -45° / 80% · Refraction 80 · Depth 20 · Dispersion 50 · Frost 4 · Splay 0
- *
- * - Light: a rim + faint inner glow drawn to a canvas, lit by the edge normal (all browsers).
- * - Refraction + dispersion: an SVG displacement filter used as backdrop-filter (Chromium only).
- * - Frost: backdrop blur (everywhere).
- */
-const GLASS = {
-  lightAngle: 135, // Figma -45° → light from the top-left (math degrees, 90 = up)
-  lightIntensity: 0.8,
-  depth: 20, // px of bevel from the edge inwards
-  refraction: 0.8, // 0–1, scales the maximum displacement
-  dispersion: 0.5, // 0–1, spread between the R/G/B displacement
-  frost: 2, // Figma frost 4 ≈ CSS blur 2px (Figma blur radius = 2σ)
-};
+import { type MouseEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createDisplacementMap, createLightMap, glassPixelRatio, GlassRefraction, supportsSvgBackdropFilter } from "./liquid-glass";
 
 const navigation = [
   { href: "#work", label: "Work" },
@@ -36,81 +20,6 @@ type NavLabel = (typeof navigation)[number]["label"];
  */
 type Slices = { left: string; middle: string; right: string };
 type Maps = { height: number; cap: number; light: Slices; displacement: Slices | null };
-
-
-
-/* Distance to the pill's edge (positive inside) and the outward normal at (px, py). */
-function pillGeometry(px: number, py: number, width: number, height: number) {
-  const radius = height / 2;
-  const dx = px - Math.min(Math.max(px, radius), width - radius);
-  const dy = py - radius;
-  const distance = Math.hypot(dx, dy) || 1;
-  return { edge: radius - distance, nx: dx / distance, ny: dy / distance };
-}
-
-/* Paints the strip [x0, x0 + width] of a pill; `shade` gets coordinates within the whole pill */
-function paint(x0: number, width: number, height: number, scale: number, shade: (px: number, py: number, data: Uint8ClampedArray, index: number) => void) {
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(width * scale));
-  canvas.height = Math.round(height * scale);
-  const context = canvas.getContext("2d");
-  if (!context) return null;
-
-  const image = context.createImageData(canvas.width, canvas.height);
-  for (let y = 0; y < canvas.height; y += 1) {
-    for (let x = 0; x < canvas.width; x += 1) {
-      shade(x0 + ((x + .5) / canvas.width) * width, (y + .5) / scale, image.data, (y * canvas.width + x) * 4);
-    }
-  }
-  context.putImageData(image, 0, 0);
-  return canvas.toDataURL();
-}
-
-/* R/G encode where to sample the backdrop from: inwards, strongest at the rim. */
-function createDisplacementMap(x0: number, strip: number, width: number, height: number) {
-  return paint(x0, strip, height, 1, (px, py, data, index) => {
-    const { edge, nx, ny } = pillGeometry(px, py, width, height);
-    let strength = 0;
-    if (edge >= 0 && edge < GLASS.depth) {
-      const t = 1 - edge / GLASS.depth;
-      strength = t * t;
-    }
-    data[index] = Math.round(128 - nx * strength * 127);
-    data[index + 1] = Math.round(128 - ny * strength * 127);
-    data[index + 2] = 128;
-    data[index + 3] = 255;
-  });
-}
-
-/*
- * Rim light by edge normal, fitted to the Figma render: brightest where the edge
- * faces the light (top-left), a softer echo on the far side (bottom-right) and
- * almost nothing where the edge runs parallel to it (top-right, bottom-left).
- */
-function createLightMap(x0: number, strip: number, width: number, height: number, scale: number) {
-  const light = (GLASS.lightAngle * Math.PI) / 180;
-  const lx = Math.cos(light);
-  const ly = -Math.sin(light); // screen y points down
-
-  return paint(x0, strip, height, scale, (px, py, data, index) => {
-    const { edge, nx, ny } = pillGeometry(px, py, width, height);
-    const facing = nx * lx + ny * ly; // 1 = faces the light, -1 = far side
-    const lit = Math.abs(facing) ** 1.4 * (facing > 0 ? 1 : .68);
-
-    // 1px hairline rim, anti-aliased against the pill's edge
-    const rimCoverage = Math.max(0, 1 - Math.abs(edge - .55) / .75);
-    const rim = rimCoverage * (.07 + .78 * lit) * GLASS.lightIntensity;
-
-    // Light carried through the glass, pooling just inside the far edge
-    const glow = edge > 0 && edge < 10 && facing < 0 ? (1 - edge / 10) ** 2 * -facing * .07 * GLASS.lightIntensity : 0;
-
-    const alpha = Math.min(1, rim + glow);
-    data[index] = 255;
-    data[index + 1] = 255;
-    data[index + 2] = 255;
-    data[index + 3] = Math.round(alpha * 255);
-  });
-}
 
 /* Left cap, middle column and right cap of a pill `cap` px round at the ends */
 function sliceMaps(cap: number, draw: (x0: number, strip: number, width: number) => string | null): Slices | null {
@@ -175,11 +84,6 @@ function fitFilter(nav: HTMLElement | null, { filter, middle, right }: FilterPar
   right.setAttribute("x", String(width - cap));
 }
 
-function supportsSvgBackdropFilter() {
-  const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
-  return Boolean(brands?.some(({ brand }) => brand === "Chromium"));
-}
-
 /**
  * On the home page the items jump to its sections. On another page (a case study),
  * pass `current`: the items link back to the home page's sections and that item stays
@@ -209,6 +113,7 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
   const [tapOpen, setTapOpen] = useState(false);
   const [inOpenZone, setInOpenZone] = useState(false); // e.g. the footer, where every item shows
   const [lightBehind, setLightBehind] = useState(false); // over a white area marked data-pill-tone="light"
+  const [tucked, setTucked] = useState(false); // something marked data-pill-avoid is where the pill sits
   const collapsed = active !== null && !scrollingUp && !hovered && !keyboardFocus && !tapOpen && !inOpenZone;
   const [shift, setShift] = useState(0);
   const resizingUntilRef = useRef(0); // end of the current open/shrink animation
@@ -232,14 +137,10 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
       frame = null;
       if (navigatingRef.current !== 0) return;
       const middle = window.innerHeight / 2;
-      const current = sections.find(({ element }) => {
-        const { top, bottom } = element.getBoundingClientRect();
-        return top <= middle && bottom > middle;
-      });
-      // Below the last section (the footer) still counts as that section
-      const last = sections[sections.length - 1];
-      const pastLast = last.element.getBoundingClientRect().bottom <= middle;
-      setActive(current?.label ?? (pastLast ? last.label : null));
+      // The last section to have reached the middle. Parts without a menu item of their
+      // own (the toolkit after About, the footer) count as the section above them.
+      const reached = sections.filter(({ element }) => element.getBoundingClientRect().top <= middle);
+      setActive(reached.at(-1)?.label ?? null);
     };
     const schedule = () => {
       if (frame === null) frame = requestAnimationFrame(update);
@@ -298,6 +199,41 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
     check();
     const observer = new ResizeObserver(schedule);
     observer.observe(nav);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  /* Areas marked `data-pill-avoid` (the toolkit dock): the pill slips away while one passes
+     behind it, so it never covers the icons. Measured from the pill's pinned position
+     (offsets), which its own slide doesn't change. */
+  useEffect(() => {
+    const nav = navRef.current;
+    const areas = document.querySelectorAll<HTMLElement>("[data-pill-avoid]");
+    if (!nav || !areas.length) return;
+    let frame: number | null = null;
+    const check = () => {
+      frame = null;
+      const top = nav.offsetTop - 8;
+      const bottom = nav.offsetTop + nav.offsetHeight + 8;
+      setTucked(
+        [...areas].some((area) => {
+          const rect = area.getBoundingClientRect();
+          return rect.height > 0 && rect.top < bottom && rect.bottom > top;
+        }),
+      );
+    };
+    const schedule = () => {
+      if (frame === null) frame = requestAnimationFrame(check);
+    };
+    check();
+    const observer = new ResizeObserver(schedule);
+    areas.forEach((area) => observer.observe(area));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
@@ -411,11 +347,13 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
       if (height && height !== drawnHeight) {
         // Only a new height needs new maps; width changes just stretch the middle
         const cap = Math.ceil(height / 2);
-        const scale = Math.min(window.devicePixelRatio || 1, 3);
-        const light = sliceMaps(cap, (x0, strip, width) => createLightMap(x0, strip, width, height, scale));
+        const scale = glassPixelRatio();
+        const part = (x: number, strip: number) => ({ x, y: 0, width: strip, height });
+        const pill = (width: number) => ({ width, height, radius: height / 2 });
+        const light = sliceMaps(cap, (x0, strip, width) => createLightMap(part(x0, strip), pill(width), scale));
         if (light) {
           drawnHeight = height;
-          const displacement = refracts ? sliceMaps(cap, (x0, strip, width) => createDisplacementMap(x0, strip, width, height)) : null;
+          const displacement = refracts ? sliceMaps(cap, (x0, strip, width) => createDisplacementMap(part(x0, strip), pill(width))) : null;
           setMaps({ height, cap, light, displacement });
         }
       }
@@ -432,14 +370,6 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
     if (maps) fitFilter(navRef.current, filterRefs.current, maps.cap);
   }, [maps]);
 
-  const maxOffset = GLASS.depth * GLASS.refraction * 2; // feDisplacementMap offset = scale × (C − .5)
-  const spread = GLASS.dispersion * .16;
-  const channels = [
-    { key: "r", scale: maxOffset * (1 + spread), matrix: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" },
-    { key: "g", scale: maxOffset, matrix: "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" },
-    { key: "b", scale: maxOffset * (1 - spread), matrix: "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" },
-  ];
-
   const style: Record<string, string> = {};
   if (maps) {
     style["--glass-cap"] = `${maps.cap}px`;
@@ -452,7 +382,7 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
   return (
     <nav
       ref={navRef}
-      className={`glass-nav${maps ? " glass-nav--lit" : ""}${collapsed ? " glass-nav--collapsed" : ""}${lightBehind ? " glass-nav--on-light" : ""}`}
+      className={`glass-nav${maps ? " glass-nav--lit" : ""}${collapsed ? " glass-nav--collapsed" : ""}${lightBehind ? " glass-nav--on-light" : ""}${tucked && !keyboardFocus ? " glass-nav--tucked" : ""}`}
       aria-label="Primary navigation"
       style={style}
       onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
@@ -503,15 +433,7 @@ export function GlassNav({ current }: { current?: NavLabel } = {}) {
               <feMergeNode in="mapLeft" />
               <feMergeNode in="mapRight" />
             </feMerge>
-            {channels.map(({ key, scale, matrix }) => (
-              <Fragment key={key}>
-                <feDisplacementMap in="SourceGraphic" in2="map" scale={scale} xChannelSelector="R" yChannelSelector="G" result={`d${key}`} />
-                <feColorMatrix in={`d${key}`} type="matrix" values={matrix} result={key} />
-              </Fragment>
-            ))}
-            <feBlend in="r" in2="g" mode="screen" result="rg" />
-            <feBlend in="rg" in2="b" mode="screen" result="rgb" />
-            <feGaussianBlur in="rgb" stdDeviation={GLASS.frost} />
+            <GlassRefraction />
           </filter>
         </svg>
       )}
