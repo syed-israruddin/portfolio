@@ -192,8 +192,7 @@
 
 /* Glass navigation — Figma node 757:853 (white 10% fill + Glass effect) */
 .glass-nav {
-  --glass-fill: rgba(255, 255, 255, .1);
-  --glass-filter: blur(2px); /* frost only; refraction swaps in an SVG filter */
+  --glass-filter: var(--glass-frost); /* frost only; refraction swaps in an SVG filter */
   /* Shared by the pill's width and the items' slide, so they move as one */
   --glass-move: 560ms cubic-bezier(.22, 1, .36, 1);
 
@@ -213,8 +212,13 @@
   transition:
     width var(--glass-move),
     background-color 300ms ease,
-    box-shadow 300ms ease;
+    box-shadow 300ms ease,
+    opacity 250ms ease,
+    translate 400ms cubic-bezier(.22, 1, .36, 1);
 }
+
+/* Out of the way while the toolkit dock passes behind it */
+.glass-nav--tucked { opacity: 0; pointer-events: none; translate: 0 24px; }
 
 /* Light −45° at 80%: before the canvas light map is ready (or without JS),
    fall back to an even hairline rim. */

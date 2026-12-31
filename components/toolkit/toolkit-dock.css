@@ -1,0 +1,534 @@
+/*
+ * Toolkit — "What's on my dock?", one compact section between About and Resume.
+ * Text is in rem so it follows the browser's text size; heights follow the text.
+ * The 62.5em switch between dock and grid is repeated in toolkit-dock.tsx.
+ */
+.toolkit {
+  --tk-ease: cubic-bezier(.22, 1, .36, 1);
+  --tk-glass: 420ms;
+  --tk-fade: 150ms;
+  --tk-solid: #420909; /* behind descriptions: opaque enough to read over anything */
+  --tk-muted: rgba(255, 235, 235, .72);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 140px var(--hh-gutter) 80px; /* the same rhythm as About */
+  color: var(--hh-title);
+  text-align: center;
+}
+
+.toolkit__title {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 550;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.toolkit__lines {
+  display: grid;
+  width: min(100%, 520px);
+  margin-top: 20px;
+  color: rgba(255, 246, 245, .85);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.toolkit__line {
+  grid-area: 1 / 1;
+  margin: 0;
+  text-wrap: balance;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--tk-fade) ease, visibility 0s var(--tk-fade);
+}
+
+.toolkit__line[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 250ms ease 120ms, visibility 0s;
+}
+
+.toolkit__line h3 { margin: 0; color: var(--hh-title); font-size: 1.0625rem; font-weight: 550; line-height: 1.5; }
+.toolkit__line p { margin: 0; }
+
+/* First-view fade, in order: heading, line, dock */
+.toolkit__title,
+.toolkit__lines,
+.tk-dock,
+.tk-panel { opacity: 0; transition: opacity 560ms ease; }
+.toolkit__lines { transition-delay: 140ms; }
+.tk-dock,
+.tk-panel { transition-delay: 280ms; }
+.toolkit--revealed :is(.toolkit__title, .toolkit__lines, .tk-dock, .tk-panel) { opacity: 1; }
+
+/* ---------- Glass: the navigation pill's, from liquid-glass.tsx ---------- */
+.tk-glass { position: absolute; top: 50%; left: 50%; translate: -50% -50%; }
+
+/* ---------- Icons ---------- */
+.tk-button,
+.tk-back {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tk-button { position: relative; display: block; touch-action: manipulation; }
+.tk-button:focus-visible { outline: none; }
+
+.tk-icon {
+  position: relative;
+  display: block;
+  width: var(--tk-size);
+  height: var(--tk-size);
+  margin-inline: auto;
+  border-radius: 27%;
+}
+
+.tk-panel .tk-icon { transition: scale 160ms ease-out; }
+
+.tk-button:focus-visible .tk-icon { outline: 2px solid var(--hh-title); outline-offset: 4px; }
+
+/* The supplied icons bring their own corners and rim, so they're shown bare */
+.tk-image { position: relative; display: block; width: 100%; height: 100%; user-select: none; }
+
+/* Drawn tiles (interim-icons.tsx) share the supplied icons' shape and soft rim */
+.tk-tile {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 27%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28);
+  background: linear-gradient(#e3e3e3, #fff);
+  color: #161616;
+}
+
+.tk-tile svg { display: block; width: 92%; height: 92%; }
+.tk-tile text { font-family: inherit; }
+.tk-tile[data-tone="violet"] { background: linear-gradient(#9b7bff, #6a3df0); color: #fff; }
+.tk-tile[data-tone="amber"] { background: linear-gradient(#ffd27a, #ffae2e); color: #2b1600; }
+.tk-tile[data-tone="crimson"] { background: linear-gradient(#e3e3e3, #fff); color: #c3141b; }
+.tk-tile[data-tone="lime"] { background: #a6f070; color: #101a14; }
+.tk-tile[data-tone="clay"] { background: #d97757; color: #fff; }
+.tk-tile[data-tone="teal"] { background: linear-gradient(#17c3b2, #0a8f86); color: #fff; }
+
+/* Stacks: two turned sheets behind the icon, fanning out a little when pointed at */
+.tk-icon--stack::before,
+.tk-icon--stack::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 27%;
+  box-shadow: inset 0 0 0 1px rgba(255, 235, 235, .35);
+  background: #8f4a4a;
+  content: "";
+  transition: rotate 300ms var(--tk-ease), translate 300ms var(--tk-ease);
+}
+
+.tk-icon--stack::before { background: #6d2c2c; rotate: 8deg; translate: 3% -8%; }
+.tk-icon--stack::after { rotate: -5deg; translate: -2% -6%; }
+.tk-icon--stack > * { z-index: 1; }
+
+/* A stack's tools start out where its icon was, turned like the sheets, and fan into place */
+.tk-button[data-from] {
+  opacity: 0;
+  translate: var(--from-x, 0) var(--from-y, 0);
+  scale: .9;
+  rotate: -7deg;
+  transition:
+    translate 320ms var(--tk-ease),
+    scale 320ms var(--tk-ease),
+    rotate 320ms var(--tk-ease),
+    opacity var(--tk-fade) ease 60ms;
+}
+
+.tk-button[data-from]:nth-child(2) { rotate: 11deg; }
+.tk-button[data-from]:nth-child(3) { rotate: 4deg; }
+
+[data-active="true"] .tk-button[data-from] {
+  opacity: 1;
+  translate: none;
+  scale: 1;
+  rotate: none;
+  transition-duration: 400ms, 400ms, 400ms, var(--tk-fade);
+  transition-delay: calc(40ms + var(--tk-order, 0) * 40ms);
+}
+
+.tk-button[data-from]:nth-child(2) { --tk-order: 1; }
+.tk-button[data-from]:nth-child(3) { --tk-order: 2; }
+
+.tk-back {
+  display: inline-flex;
+  min-height: 44px;
+  gap: 10px;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: .9375rem;
+  font-weight: 450;
+  transition: scale 100ms ease;
+}
+
+.tk-back svg { width: 15px; height: 14px; transition: translate 250ms var(--tk-ease); }
+.tk-back:active { scale: .96; }
+.tk-back:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 2px; }
+@media (hover: hover) { .tk-back:hover svg { translate: -3px 0; } }
+
+/* Holds the dock, the panel, and the tooltip / description that either one opens */
+.tk-stage {
+  position: relative;
+  z-index: 2; /* descriptions sit over the lines above and the resume below */
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+/* ---------- Dock (wide screens) ---------- */
+.tk-dock {
+  /* Smaller on narrower screens, leaving the bar room to grow under the cursor */
+  --tk-size: 40px;
+  --tk-slot: 47px;
+  --tk-pad: 15px; /* the glass around the icons, the same on all four sides */
+
+  position: relative;
+  display: none;
+  justify-items: center;
+  width: 100%;
+  margin-top: 60px; /* room for a zoomed icon and its tooltip under a stack's intro */
+}
+
+.tk-dock > .tk-glass { height: 100%; } /* width: dock-magnifier.ts */
+
+.tk-row {
+  position: relative; /* above the glass, whose blur would otherwise catch the text */
+  z-index: 1;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  /* Each slot already holds half a gap beside its icon */
+  padding: 0 calc(var(--tk-pad) - (var(--tk-slot) - var(--tk-size)) / 2);
+  visibility: hidden;
+  transition: visibility 0s 320ms;
+}
+
+.tk-row[data-active="true"] { visibility: visible; transition: visibility 0s; }
+
+.tk-group { display: flex; }
+
+.tk-divider { position: relative; align-self: stretch; width: 17px; pointer-events: none; }
+.tk-divider::before { position: absolute; top: 18px; bottom: 18px; left: 8px; width: 1px; background: rgba(255, 235, 235, .2); content: ""; }
+
+/* Buttons keep their resting slots, edge to edge; dock-magnifier.ts moves and scales the
+   icons inside them. Each slot also reaches up as high as its icon currently stands. */
+.tk-dock .tk-button { width: var(--tk-slot); padding: var(--tk-pad) 0; }
+.tk-dock .tk-button::before { position: absolute; right: 0; bottom: 100%; left: 0; height: var(--rise, 0); content: ""; }
+.tk-dock .tk-icon { transform-origin: 50% 100%; transition: filter 100ms ease; }
+.tk-dock .tk-button:focus-visible .tk-icon { outline-width: 1.5px; outline-offset: 1.5px; } /* grows with the zoom */
+.tk-dock .tk-button:active .tk-icon { filter: brightness(.7); } /* pressed icons darken, as on the Mac */
+
+/* Dragging (use-dock-drag.ts). Sideways is ours; touch can still scroll the page up and down. */
+.tk-dock [data-view="main"] { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tk-dock [data-view="main"] .tk-button { touch-action: inherit; }
+.tk-dock .tk-button[data-held] .tk-icon { filter: drop-shadow(0 10px 12px rgba(20, 0, 0, .55)); }
+[data-tk-dragging],
+[data-tk-dragging] * { cursor: grabbing !important; }
+
+/* Puts a rearranged dock back in order. Sits over the end of the resting bar. */
+.tk-reset {
+  position: absolute;
+  right: calc(50% - var(--row-width, 100%) / 2);
+  bottom: calc(100% + 12px);
+  z-index: 2;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  box-shadow: inset 0 0 0 1px rgba(255, 235, 235, .2);
+  color: var(--hh-title);
+  font: inherit;
+  font-size: .875rem;
+  font-variation-settings: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 220ms ease,
+    translate 380ms var(--tk-ease),
+    scale 100ms ease,
+    background-color 200ms ease,
+    visibility 0s;
+}
+
+.tk-reset svg { flex: none; }
+.tk-reset:active { scale: .96; }
+.tk-reset:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 2px; }
+@media (hover: hover) { .tk-reset:hover { background-color: rgba(255, 255, 255, .18); } }
+/* Out of sight behind a swollen icon, but still there: moving up to it brings it back */
+.tk-reset[data-covered="true"]:not(:focus-visible) { opacity: 0; transition-duration: 120ms; }
+.tk-reset[data-behind="true"] { z-index: 0; } /* a description opens over it */
+/* Leaves once its arrow has nearly turned */
+.tk-reset[data-shown="false"] { visibility: hidden; opacity: 0; translate: 0 6px; transition-delay: 260ms, 260ms, 0s, 0s, 480ms; }
+
+@media (hover: hover) {
+  /* dock-magnifier.ts allows for this fan's height (SHEETS) when it places the tooltip */
+  .tk-button:hover .tk-icon--stack::before { rotate: 13deg; translate: 6% -12%; }
+  .tk-button:hover .tk-icon--stack::after { rotate: -9deg; translate: -5% -9%; }
+}
+
+/* The other icons recede while a stack is open */
+.tk-dock [data-view="main"] .tk-button { transition: opacity 250ms ease 100ms, scale 350ms var(--tk-ease); }
+.tk-dock [data-view="main"][data-active="false"] .tk-button { opacity: 0; scale: .82; transition-delay: 0s; transition-duration: var(--tk-fade), 250ms; }
+.tk-dock .tk-divider { transition: opacity 200ms ease; }
+.tk-dock [data-active="false"] .tk-divider { opacity: 0; }
+
+.tk-row--stack { padding-left: 1px; } /* the Back button's own 14px makes up the rest */
+.tk-row--stack .tk-back { opacity: 0; transition: opacity var(--tk-fade) ease, scale 100ms ease; }
+.tk-row--stack[data-active="true"] .tk-back { opacity: 1; transition-delay: 120ms, 0s; }
+
+/* A lit dot under the tool being described */
+.tk-button__dot {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--hh-title);
+  box-shadow: 0 0 8px 1px rgba(255, 170, 170, .9);
+  opacity: 0;
+  scale: .4;
+  transition: opacity var(--tk-fade) ease, scale 250ms var(--tk-ease);
+}
+
+.tk-button[data-open="true"]:not(:has(.tk-icon--stack)) .tk-button__dot { opacity: 1; scale: 1; }
+
+/* ---------- The floating surface: tooltip ↔ description ---------- */
+/* toolkit-dock.tsx moves it with `translate`, from the stage's top left corner */
+.tk-surface {
+  position: absolute;
+  left: 0;
+  z-index: 0; /* over the dock's glass but under the icons, so its shadow never falls on them */
+  border-radius: 12px;
+  background: var(--tk-solid);
+  box-shadow: 0 0 0 1px rgba(255, 235, 235, .18), 0 16px 36px rgba(20, 0, 0, .45);
+  text-align: left;
+  transform-origin: var(--arrow, 50%) 100%;
+  transition:
+    opacity var(--tk-fade) ease,
+    scale 260ms var(--tk-ease),
+    visibility 0s,
+    translate 320ms var(--tk-ease),
+    width 320ms var(--tk-ease),
+    height 320ms var(--tk-ease),
+    border-radius 320ms ease;
+}
+
+.tk-surface[data-side="above"] { bottom: 100%; }
+.tk-surface[data-side="below"] { top: 0; transform-origin: var(--arrow, 50%) 0; }
+.tk-surface[data-kind="detail"] { border-radius: 20px; }
+/* The tooltip is placed every frame, so it keeps up with its icon */
+.tk-surface[data-kind="tip"] {
+  border-radius: 17px;
+  pointer-events: none;
+  transition: opacity var(--tk-fade) ease, scale 260ms var(--tk-ease), visibility 0s;
+}
+
+.tk-surface[data-open="false"] {
+  visibility: hidden;
+  opacity: 0;
+  scale: .8;
+  transition-delay: 0s, 0s, 260ms;
+}
+
+/* Points at the icon even when the surface has been held inside the screen */
+.tk-surface::after {
+  position: absolute;
+  bottom: -5px;
+  left: var(--arrow, 50%);
+  width: 11px;
+  height: 11px;
+  margin-left: -5.5px;
+  border-radius: 0 0 3px;
+  background: linear-gradient(135deg, transparent 50%, var(--tk-solid) 50%);
+  box-shadow: 1px 1px 0 rgba(255, 235, 235, .18);
+  rotate: 45deg;
+  content: "";
+  transition: left 320ms var(--tk-ease);
+}
+
+.tk-surface[data-side="below"]::after { top: -5px; bottom: auto; rotate: 225deg; }
+
+.tk-surface__clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+
+.tk-tip,
+.tk-detail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms ease, visibility 0s 120ms;
+}
+
+.tk-tip[data-active="true"],
+.tk-detail[data-active="true"] { visibility: visible; opacity: 1; transition: opacity 200ms ease 60ms, visibility 0s; }
+
+.tk-tip {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+  padding: 7px 12px 8px;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.tk-tip span { color: var(--tk-muted); font-weight: 400; }
+
+.tk-detail {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 14px 12px;
+  align-items: center;
+  width: min(304px, 100vw - 32px);
+  padding: 16px 18px 18px;
+}
+
+.tk-detail__icon { display: block; width: 40px; height: 40px; }
+.tk-detail p { margin: 0; }
+.tk-detail__name { font-size: 1rem; font-weight: 550; line-height: 1.25; }
+.tk-detail__category { color: var(--tk-muted); font-size: .8125rem; line-height: 1.4; }
+.tk-detail__description { grid-column: 1 / -1; color: var(--hh-text); font-size: .9375rem; line-height: 1.5; }
+
+/* ---------- Panel (phones and tablets) ---------- */
+.tk-panel {
+  --tk-size: 56px;
+  /* From the glass to what you see (icon edges, tops of letters), the same on all four
+     sides of every view. The small negative margins below take out the empty space that
+     line heights and the Back button's tap area would add to it. */
+  --tk-pad: 24px;
+
+  position: relative;
+  display: grid;
+  width: min(100%, 440px);
+  margin-top: 28px;
+}
+
+.tk-panel > .tk-glass { width: 100%; height: var(--glass-height, 100%); }
+.tk-panel[data-ready] > .tk-glass { transition: height var(--tk-glass) var(--tk-ease); }
+
+.tk-view {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  min-width: 0;
+  padding: var(--tk-pad);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--tk-fade) ease, visibility 0s 320ms;
+}
+
+.tk-view[data-active="true"] { visibility: visible; opacity: 1; transition: opacity 220ms ease 90ms, visibility 0s; }
+
+/* Columns are exactly an icon wide, so the outer ones sit right on the padding */
+.tk-grid { display: grid; grid-template-columns: repeat(4, var(--tk-size)); justify-content: space-between; gap: 22px 0; align-items: start; }
+
+.tk-panel .tk-button { width: 100%; min-width: 44px; padding: 0; }
+.tk-panel .tk-button__dot { display: none; }
+.tk-panel .tk-button[data-open="true"] .tk-icon:not(.tk-icon--stack) { scale: 1.08; } /* the tool being described */
+.tk-panel .tk-button:active .tk-icon,
+.tk-grid .tk-button[data-open="true"] .tk-icon--stack { scale: .92; transition-duration: 100ms; }
+
+.tk-button__label {
+  display: block;
+  width: max-content; /* names can be a little wider than their icon */
+  margin: 9px 0 -.24em 50%;
+  translate: -50% 0;
+  font-size: min(.75rem, 4.2vw); /* grows with the visitor's text size until a name would break */
+  font-weight: 450;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+}
+
+.tk-view > .tk-back { align-self: flex-start; margin: -15px 0 4px -14px; }
+.tk-view__title { margin: 0; font-size: 1.375rem; font-weight: 550; line-height: 1.2; }
+.tk-view__text { max-width: 38ch; margin: 10px 0 0; color: var(--hh-text); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+
+.tk-view__tools { --tk-size: 64px; display: flex; gap: 12px; justify-content: center; width: 100%; margin-top: 24px; }
+.tk-view__tools .tk-button { flex: 0 1 96px; width: auto; }
+
+/* ---------- One layout at a time ---------- */
+@media (min-width: 62.5em) {
+  .tk-dock { display: grid; }
+  .tk-panel { display: none; }
+}
+
+@media (min-width: 72.5em) {
+  .tk-dock { --tk-size: 44px; --tk-slot: 53px; }
+}
+
+@media (min-width: 82.5em) {
+  .tk-dock { --tk-size: 48px; --tk-slot: 58px; }
+}
+
+@media (min-width: 601px) {
+  .tk-panel { --tk-size: 64px; }
+}
+
+@media not all and (min-width: 62.5em) {
+  /* The panel carries each stack's title and intro itself */
+  .toolkit__line--stack { display: none; }
+  .toolkit__line,
+  .toolkit__line[data-active="false"] { visibility: visible; opacity: 1; }
+  .tk-panel { margin-top: 24px; }
+  .tk-surface { z-index: 3; } /* over the grid's other icons */
+  /* Sideways swipes are ours (back); scrolling and zooming stay the browser's */
+  .tk-stage { touch-action: pan-y pinch-zoom; }
+}
+
+@media (max-width: 900px) {
+  .toolkit { padding-top: 96px; }
+}
+
+@media (max-width: 600px) {
+  .toolkit { padding-top: 72px; }
+  .toolkit__title { font-size: 40px; }
+}
+
+@media (max-width: 374px) {
+  .tk-panel { --tk-size: 48px; --tk-pad: 20px; }
+  .tk-view__tools { --tk-size: 60px; gap: 6px; }
+}
+
+/* ---------- Reduced motion: states change in place ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .toolkit,
+  .toolkit *,
+  .toolkit *::before,
+  .toolkit *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .tk-panel .tk-button:active .tk-icon { scale: 1; }
+  .tk-button[data-from] { translate: none; scale: 1; rotate: none !important; }
+}
