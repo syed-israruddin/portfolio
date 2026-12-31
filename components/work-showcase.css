@@ -162,23 +162,6 @@
   margin-top: 31px;
 }
 
-/* Apple's badge, unaltered, a little smaller than the button and centred beside it */
-.work__app-store {
-  display: block;
-  height: 44px;
-  border-radius: 10px;
-  transition: opacity 300ms ease, transform 250ms var(--work-ease);
-}
-
-.work__app-store img { display: block; width: auto; height: 100%; }
-.work__app-store:hover { opacity: .85; }
-.work__app-store:active { transform: scale(.97); }
-.work__app-store:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .work__app-store { transition-duration: 0s; }
-}
-
 /* ---------- Phones ---------- */
 /*
  * Origin of .work__phones is the stage centre; phone centres and angles are
@@ -327,7 +310,6 @@
   .work__name { font-size: 40px; }
   .work__subtitle { font-size: 20px; line-height: 26px; }
   .work__actions { margin-top: 32px; }
-  .work__app-store { height: 40px; border-radius: 9px; }
   .work__stage { height: 430px; }
   .work__phones { --stage-scale: .72; left: calc(50% - 22px); }
   /* Tablets: smaller and closer together so both fit a phone screen */

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getProjectBySlug } from "@/content/projects";
+import { AppStoreBadge } from "./app-store-badge";
 import { ArrowIcon } from "./arrow-icon";
 import { RippleText } from "./ripple-text";
 import { SlideButton } from "./slide-button";
@@ -19,8 +20,6 @@ type WorkProject = {
   phones: [Phone, Phone];
   /* iPad apps show landscape tablet mockups instead of phones */
   device?: "phone" | "tablet";
-  /* Shown beside the case study button when the app is live */
-  appStore?: { alt: string; href: string };
 };
 
 /* Figma node 764:1489. Digitale leads, then Betterboxd. */
@@ -35,7 +34,6 @@ const workProjects: WorkProject[] = [
       { src: "/assets/work-digitale-check-in.png", alt: "Digitale check-in asking how the family’s Mindful Sharing deal has been going" },
       { src: "/assets/work-digitale-story.png", alt: "Digitale illustrated story page about a family sharing a photo" },
     ],
-    appStore: { alt: "Download Digitale on the App Store", href: "https://apps.apple.com/us/app/digitale/id6835331964" },
   },
   {
     slug: "betterboxd",
@@ -56,7 +54,6 @@ const workProjects: WorkProject[] = [
       { src: "/assets/work-omawe-live-map.webp", alt: "Omawe live trip map showing each rider’s route and ETA" },
       { src: "/assets/work-omawe-trip-details.webp", alt: "Omawe trip details with trip stats and participants" },
     ],
-    appStore: getProjectBySlug("omawe")?.overview?.appStoreBadge,
   },
   {
     slug: "jared",
@@ -239,6 +236,7 @@ export function WorkShowcase() {
           <div className="work__projects">
             {workProjects.map((project, index) => {
               const isActive = index === active;
+              const appStore = getProjectBySlug(project.slug)?.appStore; // only the live apps have one
               return (
                 <article
                   key={project.slug}
@@ -257,11 +255,7 @@ export function WorkShowcase() {
                       <SlideButton href={`/work/${project.slug}`} icon="external">
                         View Case Study
                       </SlideButton>
-                      {project.appStore && (
-                        <a className="work__app-store" href={project.appStore.href} target="_blank" rel="noreferrer" aria-label={project.appStore.alt}>
-                          <Image src="/assets/app-store-badge.svg" alt="" width={120} height={40} />
-                        </a>
-                      )}
+                      {appStore && <AppStoreBadge {...appStore} />}
                     </div>
                   </div>
                 </article>

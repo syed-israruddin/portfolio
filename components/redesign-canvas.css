@@ -1,15 +1,8 @@
 /*
- * Shared canvas for the redesign (hero + work): dark maroon base, the cursor
- * glow and the static noise all span every section on it.
+ * Shared canvas for every page: dark maroon base, the cursor glow and the static
+ * noise all span every section on it. The colours are in globals.css.
  */
 .redesign-canvas {
-  /* Tokens sampled from Figma */
-  --hh-bg: #270000;
-  --hh-bg-glow: #8d0000;
-  --hh-title: #ffebeb;
-  --hh-text: #fff6f5;
-  --hh-accent: #a81818;
-  --hh-accent-deep: #7c0000; /* button icon circle and hover fill */
   /* Google Sans Flex: every font on the site is ROND 100 */
   --hh-text-axes: "ROND" 100, "opsz" 20, "wdth" 100;
   --hh-gutter: 36px;
@@ -25,7 +18,6 @@
   overflow: clip; /* clips the glow without becoming a scroll container, so position: sticky still works inside */
   color: var(--hh-text);
   background: var(--hh-bg);
-  font-family: var(--font-google-sans-flex), Arial, sans-serif;
   font-variation-settings: var(--hh-text-axes);
   letter-spacing: 0;
   /* Room at the end of the page so the pinned pill never covers content */
@@ -64,10 +56,6 @@
   content: "";
   pointer-events: none;
 }
-
-/* Selected text inverts: light hero red behind, deep red text */
-.redesign-canvas ::selection { background: var(--hh-title); color: var(--hh-accent); }
-.redesign-canvas ::-moz-selection { background: var(--hh-title); color: var(--hh-accent); }
 
 /*
  * Hover width ripple for titles (RippleText), matching the hero title: the

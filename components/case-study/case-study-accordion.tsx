@@ -4,7 +4,7 @@ import { type MouseEvent, type ReactNode, useRef } from "react";
 
 const OPEN = { duration: 560, easing: "cubic-bezier(.22, 1, .36, 1)" };
 const CLOSE = { duration: 480, easing: "cubic-bezier(.22, 1, .36, 1)" };
-const TEXT_FADE_OUT = 200; // matches the panel text's fade in case-study-redesign.css
+const TEXT_FADE_OUT = 200; // matches the panel text's fade in case-study.css
 
 /**
  * The case study's accordion: plain <details> sections, with the opening and closing
