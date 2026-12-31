@@ -9,6 +9,7 @@
   --hh-title: #ffebeb;
   --hh-text: #fff6f5;
   --hh-accent: #a81818;
+  --hh-accent-deep: #7c0000; /* button icon circle and hover fill */
   /* Google Sans Flex: every font on the site is ROND 100 */
   --hh-text-axes: "ROND" 100, "opsz" 20, "wdth" 100;
   --hh-gutter: 36px;

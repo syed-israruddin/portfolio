@@ -1,4 +1,4 @@
-/* Resume — heading, two cream buttons (same look as "View Case Study") and a tilted CV preview */
+/* Resume — heading, two buttons (slide-button.css) and a tilted CV preview */
 .resume {
   --resume-step: 140ms;
   --resume-fade: 560ms;
@@ -28,34 +28,6 @@
   gap: 16px 32px;
   margin-top: 56px;
 }
-
-/* Matches .work__cta: cream with red text, fading to red with cream text */
-.resume__button {
-  display: inline-grid;
-  height: 60px;
-  padding: 0 27px;
-  place-items: center;
-  border-radius: 999px;
-  color: var(--hh-accent);
-  background-color: var(--hh-title);
-  font-size: 16px;
-  font-weight: 500;
-  font-variation-settings: "ROND" 100;
-  letter-spacing: -.02em;
-  transition:
-    color 300ms ease,
-    background-color 300ms ease,
-    transform 250ms var(--resume-ease);
-}
-
-.resume__button:hover,
-.resume__button:focus-visible {
-  color: var(--hh-title);
-  background-color: var(--hh-accent);
-}
-
-.resume__button:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 3px; }
-.resume__button:active { transform: scale(.97); }
 
 /* ---------- The CV: a tilted page that straightens a touch on hover ---------- */
 .resume__preview {
@@ -94,7 +66,6 @@
 @media (prefers-reduced-motion: reduce) {
   .resume__title,
   .resume__actions,
-  .resume__button,
   .resume__preview { transition-duration: 0s; transition-delay: 0s; }
 }
 
@@ -107,6 +78,5 @@
   .resume { padding-top: 72px; }
   .resume__title { font-size: 40px; }
   .resume__actions { gap: 12px; margin-top: 40px; }
-  .resume__button { height: 54px; padding-inline: 24px; }
   .resume__preview { margin-top: 56px; rotate: -3deg; }
 }

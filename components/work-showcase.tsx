@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getProjectBySlug } from "@/content/projects";
 import { ArrowIcon } from "./arrow-icon";
 import { RippleText } from "./ripple-text";
+import { SlideButton } from "./slide-button";
 import "./work-showcase.css";
 
 type Phone = { src: string; alt: string };
@@ -22,18 +23,8 @@ type WorkProject = {
   appStore?: { alt: string; href: string };
 };
 
-/* Figma node 764:1489. Betterboxd leads, then Digitale. */
+/* Figma node 764:1489. Digitale leads, then Betterboxd. */
 const workProjects: WorkProject[] = [
-  {
-    slug: "betterboxd",
-    name: "Betterboxd",
-    subtitle: "Rethinking how film lovers remember the movies that move them.",
-    body: "While movie apps focus on ratings and reviews, Betterboxd creates a more personal space for film lovers to reflect through guided journaling.",
-    phones: [
-      { src: "/assets/work-betterboxd-journal.webp", alt: "Betterboxd journal entry for Interstellar with written and voice reflections" },
-      { src: "/assets/work-betterboxd-prompt.webp", alt: "Betterboxd guided journaling prompt asking what part of the story stayed with you" },
-    ],
-  },
   {
     slug: "digitale",
     name: "Digitale",
@@ -45,6 +36,16 @@ const workProjects: WorkProject[] = [
       { src: "/assets/work-digitale-story.png", alt: "Digitale illustrated story page about a family sharing a photo" },
     ],
     appStore: { alt: "Download Digitale on the App Store", href: "https://apps.apple.com/us/app/digitale/id6835331964" },
+  },
+  {
+    slug: "betterboxd",
+    name: "Betterboxd",
+    subtitle: "Rethinking how film lovers remember the movies that move them.",
+    body: "While movie apps focus on ratings and reviews, Betterboxd creates a more personal space for film lovers to reflect through guided journaling.",
+    phones: [
+      { src: "/assets/work-betterboxd-journal.webp", alt: "Betterboxd journal entry for Interstellar with written and voice reflections" },
+      { src: "/assets/work-betterboxd-prompt.webp", alt: "Betterboxd guided journaling prompt asking what part of the story stayed with you" },
+    ],
   },
   {
     slug: "omawe",
@@ -253,9 +254,9 @@ export function WorkShowcase() {
                     <p className="work__subtitle">{project.subtitle}</p>
                     <p className="work__body">{project.body}</p>
                     <div className="work__actions">
-                      <Link className="work__cta" href={`/work/${project.slug}`}>
+                      <SlideButton href={`/work/${project.slug}`} icon="external">
                         View Case Study
-                      </Link>
+                      </SlideButton>
                       {project.appStore && (
                         <a className="work__app-store" href={project.appStore.href} target="_blank" rel="noreferrer" aria-label={project.appStore.alt}>
                           <Image src="/assets/app-store-badge.svg" alt="" width={120} height={40} />
