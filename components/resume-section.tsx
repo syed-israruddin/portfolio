@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { RippleText } from "./ripple-text";
+import { SlideButton } from "./slide-button";
 import "./resume-section.css";
 
 const resumePdf = "/assets/syed-israruddin-product-cv.pdf";
@@ -47,12 +48,12 @@ export function ResumeSection() {
       </h2>
 
       <div className="resume__actions">
-        <a className="resume__button" href={resumePdf} download="Syed Israruddin Product CV.pdf">
+        <SlideButton href={resumePdf} icon="download" download="Syed Israruddin Product CV.pdf">
           Download My Resume
-        </a>
-        <a className="resume__button" href={resumePdf} target="_blank" rel="noreferrer">
+        </SlideButton>
+        <SlideButton href={resumePdf} icon="external" target="_blank" rel="noreferrer">
           Open in new tab
-        </a>
+        </SlideButton>
       </div>
 
       <a className="resume__preview" href={resumePdf} target="_blank" rel="noreferrer" aria-label="Open my resume (PDF) in a new tab">

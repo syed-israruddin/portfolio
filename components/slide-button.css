@@ -1,0 +1,113 @@
+/* Main button — see slide-button.tsx. Sizes are measured from the design at 60px tall. */
+.slide-button {
+  --sb-height: 60px;
+  --sb-inset: 8px; /* gap between the circle and the pill's edge */
+  --sb-circle: calc(var(--sb-height) - var(--sb-inset) * 2);
+  --sb-gap: 19px; /* circle to label */
+  --sb-pad: 27px; /* label to the free edge */
+  --sb-duration: 600ms;
+  /* Speeds up into the far edge, nudges a few px past its spot, eases back and settles */
+  --sb-bounce: cubic-bezier(.45, .05, .3, 1.03);
+  /* Stays tucked behind the circle on the way over, then floods the rest as the circle lands */
+  --sb-flood: cubic-bezier(.5, 0, .15, 1);
+  --sb-shadow: 0 10px 24px rgba(20, 0, 0, .4), 0 2px 6px rgba(20, 0, 0, .25);
+
+  position: relative;
+  display: inline-flex;
+  height: var(--sb-height);
+  align-items: center;
+  overflow: hidden;
+  border-radius: 999px;
+  color: var(--hh-accent);
+  background-color: var(--hh-title);
+  font-size: 16px;
+  font-weight: 500;
+  font-variation-settings: "ROND" 100;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  transition: transform 250ms cubic-bezier(.22, 1, .36, 1), box-shadow 400ms ease;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .slide-button {
+    --sb-bounce: linear(0, 0.043 6%, 0.128 12%, 0.242 18%, 0.377 24%, 0.528 30%, 0.687 36%, 0.871 43%, 1.02 50%, 1.015 56%, 1.004 62%, 0.993 68%, 0.988 74%, 0.991 82%, 0.997 91%, 1);
+    --sb-flood: linear(0, 0.039 6%, 0.118 12%, 0.223 18%, 0.347 24%, 0.485 30%, 0.632 36%, 0.801 43%, 0.938 50%, 0.975 56%, 0.993 62%, 1 68%, 1);
+  }
+}
+
+.slide-button:active { transform: scale(.97); }
+.slide-button:focus-visible { outline: 2px solid var(--hh-title); outline-offset: 3px; }
+
+.slide-button__label {
+  padding: 0 var(--sb-pad) 0 calc(var(--sb-inset) + var(--sb-circle) + var(--sb-gap));
+  transition: translate var(--sb-duration) cubic-bezier(.5, 0, .15, 1);
+}
+
+/* Starts as the circle's own footprint and opens to the whole pill, following the circle */
+.slide-button__fill {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  color: var(--hh-title);
+  background-color: var(--hh-accent-deep);
+  clip-path: inset(var(--sb-inset) calc(100% - var(--sb-inset) - var(--sb-circle)) var(--sb-inset) var(--sb-inset) round 999px);
+  transition: clip-path var(--sb-duration) var(--sb-flood);
+}
+
+/* As wide as the circle's travel, so moving it by 100% carries the circle to the far side */
+.slide-button__track {
+  position: absolute;
+  inset: var(--sb-inset) calc(var(--sb-inset) + var(--sb-circle)) var(--sb-inset) var(--sb-inset);
+  transition: translate var(--sb-duration) var(--sb-bounce);
+}
+
+.slide-button__circle {
+  display: grid;
+  width: var(--sb-circle);
+  height: var(--sb-circle);
+  place-items: center;
+  border-radius: 50%;
+  color: var(--hh-title);
+  background-color: var(--hh-accent-deep);
+}
+
+/* Touch screens leave :hover stuck on after a tap, so only real pointers get it */
+@media (hover: hover) {
+  .slide-button:hover {
+    /* Once the fill covers it, the cream base turns red too, leaving a solid pill with no edge line */
+    background-color: var(--hh-accent-deep);
+    box-shadow: var(--sb-shadow);
+    transition:
+      transform 250ms cubic-bezier(.22, 1, .36, 1),
+      box-shadow 400ms ease,
+      background-color 0s linear calc(var(--sb-duration) * .68);
+  }
+  .slide-button:hover .slide-button__label { translate: calc(var(--sb-pad) - var(--sb-inset) - var(--sb-circle) - var(--sb-gap)) 0; }
+  .slide-button:hover .slide-button__fill { clip-path: inset(0 round 999px); }
+  .slide-button:hover .slide-button__track { translate: 100% 0; }
+}
+
+.slide-button:focus-visible {
+  background-color: var(--hh-accent-deep);
+  box-shadow: var(--sb-shadow);
+  transition:
+    transform 250ms cubic-bezier(.22, 1, .36, 1),
+    box-shadow 400ms ease,
+    background-color 0s linear calc(var(--sb-duration) * .68);
+}
+.slide-button:focus-visible .slide-button__label { translate: calc(var(--sb-pad) - var(--sb-inset) - var(--sb-circle) - var(--sb-gap)) 0; }
+.slide-button:focus-visible .slide-button__fill { clip-path: inset(0 round 999px); }
+.slide-button:focus-visible .slide-button__track { translate: 100% 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-button,
+  .slide-button:is(:hover, :focus-visible),
+  .slide-button__label,
+  .slide-button__fill,
+  .slide-button__track { transition-duration: 0s; transition-delay: 0s; }
+}
+
+@media (max-width: 600px) {
+  .slide-button { --sb-height: 54px; --sb-inset: 7px; --sb-gap: 16px; --sb-pad: 24px; }
+}
