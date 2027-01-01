@@ -98,6 +98,16 @@ export const toolkit: ToolkitGroup[] = [
   },
 ];
 
+/* The phone and tablet grid leads with these, in this order, then the rest in page order.
+   The first six show straight away; the others wait behind "See more". */
+const mobileFirst = ["figma", "claude", "affinity", "chatgpt", "swiftui", "rive", "vercel"];
+const MOBILE_SHOWN = 6;
+
+const mobileRank = (item: ToolkitItem) => (mobileFirst.includes(item.id) ? mobileFirst.indexOf(item.id) : mobileFirst.length);
+const mobileItems = toolkit.flatMap((group) => group.items).sort((a, b) => mobileRank(a) - mobileRank(b));
+export const mobileShown = mobileItems.slice(0, MOBILE_SHOWN);
+export const mobileMore = mobileItems.slice(MOBILE_SHOWN);
+
 export type ToolkitLeaf = ToolkitTool & { category: string; parent: ToolkitStack | null };
 
 /* Every stack, and every tool that opens a description, in page order */
