@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { isStack, toolkit, type ToolkitItem, toolkitLeaves, type ToolkitStack, toolkitStacks } from "@/content/toolkit";
+import { isStack, mobileMore, mobileShown, toolkit, type ToolkitItem, toolkitLeaves, type ToolkitStack, toolkitStacks } from "@/content/toolkit";
 import { ArrowIcon } from "../arrow-icon";
 import { GlassPanel } from "../liquid-glass";
 import { RippleText } from "../ripple-text";
@@ -21,6 +21,7 @@ const DOCK_QUERY = "(min-width: 62.5em)";
 const VIEWPORT_MARGIN = 16;
 const SURFACE_GAP = 10; // between the dock (or a phone's icon) and its tooltip / description
 const TOP_BAR = 64; // the pinned name and email
+const FOLD_TIME = 600; // a little longer than the grid takes to fold or unfold
 const NEAR_RESET = 4; // how many icons, from the right, swell into the Reorganise button
 
 const parentOf = new Map(toolkitLeaves.map((leaf) => [leaf.id, leaf.parent?.id ?? null]));
@@ -31,6 +32,7 @@ const categoryOf = new Map(toolkit.flatMap((group) => group.items.map((item) => 
 const nameOf = (id: string) => itemById.get(id)?.name ?? "";
 /* The dock's dividers belong to its slots, and stay put when tools are rearranged */
 const groupStarts = new Set(toolkit.map((_, index) => toolkit.slice(0, index).reduce((count, group) => count + group.items.length, 0)).slice(1));
+const inMore = new Set(mobileMore.map((item) => item.id));
 const toolCount = (stack: ToolkitStack) => `${stack.children.length} tools`;
 
 const currentLayout = (): Layout => (window.matchMedia(DOCK_QUERY).matches ? "dock" : "panel");
@@ -51,8 +53,9 @@ function ReloadIcon() {
 /**
  * Toolkit: one compact dock of the tools I use. Wide screens get a glass dock with
  * magnifying icons, tooltips that grow into descriptions, and stacks that unpack
- * into a smaller dock. Narrower ones get a labelled 4 × 4 grid whose panel turns
- * into each stack, with the same descriptions popping out of the icons. Both read
+ * into a smaller dock. Narrower ones get a labelled grid, two rows of three until "See
+ * more" unfolds the rest, whose panel turns into each stack, with the same descriptions
+ * popping out of the icons. Both read
  * content/toolkit.ts and share one state, so resizing keeps whatever is open; CSS
  * shows one layout at a time. The dock's icons can also be dragged into a new order,
  * which lasts until the page is reloaded; the grid always keeps the original one.
@@ -62,12 +65,15 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   /* Where the open description is (or is heading), in the window */
   const surfaceBoxRef = useRef<{ top: number; bottom: number } | null>(null);
   const [magnifier] = useState(createDockMagnifier);
 
   const [view, setView] = useState<View>({ stack: null, leaf: null });
+  /* The grid's "See more". It folds away while a stack is open, and comes back after. */
+  const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   /* After closing something, the tooltip stays away until the pointer or focus moves on */
@@ -84,6 +90,7 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   const spentPressRef = useRef(false);
 
   const { stack, leaf } = view;
+  const unfolded = expanded && !stack;
   const pointedAt = hovered ?? focused;
   const inCurrentRow = pointedAt !== null && (parentOf.get(pointedAt) ?? null) === stack;
   const tip = leaf === null && !suppressed && inCurrentRow ? pointedAt : null;
@@ -98,6 +105,7 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   }, []);
 
   const activate = (item: ToolkitItem) => {
+    if (inMore.has(item.id)) setExpanded(true); // so it's still on show if the dock becomes the grid
     if (isStack(item)) {
       setHovered(null);
       show({ stack: item.id, leaf: null }, `${currentLayout()}-back-${item.id}`);
@@ -111,6 +119,24 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
     setHovered(null);
     show({ stack: null, leaf: null }, stack && `${currentLayout()}-item-${stack}`);
   }, [show, stack]);
+
+  const toggleMore = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    // From the keyboard, focus moves on to the first tool that has just appeared
+    show({ stack: null, leaf: null }, !expanded && event.detail === 0 ? `panel-item-${mobileMore[0].id}` : null, false);
+    setNote(expanded ? "" : `${mobileMore.length} more tools shown.`);
+    setExpanded(!expanded);
+    // Folding up takes the button with it, so the page goes back to the top of the panel
+    const above = (panelRef.current?.getBoundingClientRect().top ?? 0) - TOP_BAR - VIEWPORT_MARGIN;
+    if (expanded && above < 0) window.scrollBy({ top: above, behavior: prefersReducedMotion() ? "instant" : "smooth" });
+  };
+
+  /* While the grid folds, the browser mustn't scroll to hold whatever is below it in place */
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("overflow-anchor", "none");
+    const timer = window.setTimeout(() => root.style.removeProperty("overflow-anchor"), FOLD_TIME);
+    return () => window.clearTimeout(timer);
+  }, [unfolded]);
 
   /* Up exactly one level: description → its stack → everything */
   const goUp = useCallback(() => {
@@ -224,6 +250,8 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
     const active = panel?.querySelector<HTMLElement>(`[data-view="${stack ?? "main"}"]`);
     const row = dock?.querySelector<HTMLElement>("[data-view='main']");
     if (row?.offsetWidth) dock?.style.setProperty("--row-width", `${row.offsetWidth}px`);
+    // While the grid folds or unfolds the glass is measured every frame, so it mustn't ease as well
+    if (panel) panel.dataset.folding = String(!stack && Boolean(moreRef.current?.getAnimations().length));
     if (active?.offsetHeight) panel?.style.setProperty("--glass-height", `${active.offsetHeight}px`);
     for (const root of [dock, panel]) {
       if (!root?.offsetWidth) continue; // the layout that isn't showing
@@ -349,7 +377,11 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
     if (!leaf && stack) {
       const active = panel.querySelector<HTMLElement>(`[data-view="${stack}"]`);
       if (!active) return;
-      const top = panel.getBoundingClientRect().top + centreIn(active, panel).y - active.offsetHeight / 2;
+      // Where it will settle: centred in the panel, once "See more" has folded away
+      const settled = Math.max(
+        ...Array.from(panel.querySelectorAll<HTMLElement>("[data-view]"), (each) => each.offsetHeight - (each.dataset.view === "main" ? (moreRef.current?.offsetHeight ?? 0) : 0)),
+      );
+      const top = panel.getBoundingClientRect().top + (settled - active.offsetHeight) / 2;
       box = { top, bottom: top + active.offsetHeight };
     }
     if (!box) return;
@@ -557,8 +589,23 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
             shares one cell, which keeps the grid's height while the glass shrinks. */}
         <div ref={panelRef} className="tk-panel">
           <GlassPanel className="tk-glass" radius={32} data-tk-inside data-pill-avoid />
-          <div className="tk-view tk-grid" data-view="main" data-active={!stack} inert={Boolean(stack)} data-tk-inside>
-            {toolkit.flatMap((group) => group.items.map((item) => renderButton(item, "panel")))}
+          <div className="tk-view" data-view="main" data-active={!stack} inert={Boolean(stack)} data-tk-inside>
+            <div className="tk-grid">{mobileShown.map((item) => renderButton(item, "panel"))}</div>
+            <div ref={moreRef} id="tk-more" className="tk-more" data-open={unfolded} inert={!unfolded}>
+              <div className="tk-more__clip">
+                <div className="tk-grid">{mobileMore.map((item) => renderButton(item, "panel"))}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="tk-more-button"
+              data-tk="panel-more"
+              aria-expanded={expanded}
+              aria-controls="tk-more"
+              onClick={toggleMore}
+            >
+              {expanded ? "See less" : "See more"}
+            </button>
           </div>
           {toolkitStacks.map((item) => {
             const active = stack === item.id;

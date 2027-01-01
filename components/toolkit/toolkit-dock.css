@@ -422,20 +422,20 @@
 
 /* ---------- Panel (phones and tablets) ---------- */
 .tk-panel {
-  --tk-size: 56px;
+  --tk-size: 64px; /* inside a stack; the grid's icons fill their columns */
   /* From the glass to what you see (icon edges, tops of letters), the same on all four
      sides of every view. The small negative margins below take out the empty space that
      line heights and the Back button's tap area would add to it. */
-  --tk-pad: 24px;
+  --tk-pad: 28px;
 
   position: relative;
   display: grid;
-  width: min(100%, 440px);
+  width: min(100%, 372px);
   margin-top: 28px;
 }
 
 .tk-panel > .tk-glass { width: 100%; height: var(--glass-height, 100%); }
-.tk-panel[data-ready] > .tk-glass { transition: height var(--tk-glass) var(--tk-ease); }
+.tk-panel[data-ready]:not([data-folding="true"]) > .tk-glass { transition: height var(--tk-glass) var(--tk-ease); }
 
 .tk-view {
   position: relative;
@@ -453,8 +453,49 @@
 
 .tk-view[data-active="true"] { visibility: visible; opacity: 1; transition: opacity 220ms ease 90ms, visibility 0s; }
 
-/* Columns are exactly an icon wide, so the outer ones sit right on the padding */
-.tk-grid { display: grid; grid-template-columns: repeat(4, var(--tk-size)); justify-content: space-between; gap: 22px 0; align-items: start; }
+/* One measure all round: between columns, between rows, and from the icons to the glass.
+   The icons take whatever width that leaves. */
+.tk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tk-pad); align-items: start; width: 100%; }
+.tk-grid .tk-icon { width: 100%; height: auto; aspect-ratio: 1; }
+
+/* "See more": the other tools unfold beneath the first two rows, which stay where they are */
+.tk-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  visibility: hidden;
+  transition: grid-template-rows var(--tk-glass) var(--tk-ease), visibility 0s var(--tk-glass);
+}
+
+.tk-more[data-open="true"] { grid-template-rows: 1fr; visibility: inherit; transition-delay: 0s; }
+/* Cut off at the fold only; names and stacked sheets may reach past the sides */
+.tk-more__clip { min-height: 0; clip-path: inset(0 calc(-1 * var(--tk-pad)) -6px); opacity: 0; transition: opacity var(--tk-fade) ease; }
+.tk-more[data-open="true"] .tk-more__clip { opacity: 1; transition: opacity 320ms ease 60ms; }
+.tk-more .tk-grid { padding-top: var(--tk-pad); }
+
+/* Plain text in a 44px tap area, whose empty space the margins take out */
+.tk-more-button {
+  min-height: 44px;
+  margin: calc(var(--tk-pad) - 16px) 0 -16px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--hh-title);
+  font: inherit;
+  font-size: .9375rem;
+  font-variation-settings: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease;
+}
+
+.tk-more-button:active { opacity: .6; }
+.tk-more-button:focus-visible { border-radius: 999px; outline: 2px solid var(--hh-title); outline-offset: -4px; }
+@media (hover: hover) { .tk-more-button:hover { opacity: .75; } }
 
 .tk-panel .tk-button { width: 100%; min-width: 44px; padding: 0; }
 .tk-panel .tk-button__dot { display: none; }
@@ -475,7 +516,7 @@
 
 .tk-view > .tk-back { align-self: flex-start; margin: -15px 0 4px -14px; }
 .tk-view__title { margin: 0; font-size: 1.375rem; font-weight: 550; line-height: 1.2; }
-.tk-view__text { max-width: 38ch; margin: 10px 0 0; color: var(--hh-text); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+.tk-view__text { max-width: 38ch; margin: 10px -4px 0; color: var(--hh-text); font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 
 .tk-view__tools { --tk-size: 64px; display: flex; gap: 12px; justify-content: center; width: 100%; margin-top: 24px; }
 .tk-view__tools .tk-button { flex: 0 1 96px; width: auto; }
@@ -492,10 +533,6 @@
 
 @media (min-width: 82.5em) {
   .tk-dock { --tk-size: 48px; --tk-slot: 58px; }
-}
-
-@media (min-width: 601px) {
-  .tk-panel { --tk-size: 64px; }
 }
 
 @media not all and (min-width: 62.5em) {
@@ -519,7 +556,7 @@
 }
 
 @media (max-width: 374px) {
-  .tk-panel { --tk-size: 48px; --tk-pad: 20px; }
+  .tk-panel { --tk-pad: 20px; }
   .tk-view__tools { --tk-size: 60px; gap: 6px; }
 }
 
