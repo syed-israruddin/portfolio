@@ -183,12 +183,19 @@ export function GlassNav({ current }: { current?: NavLabel | null } = {}) {
      three points across the pill, checked as the page scrolls and as the pill resizes. */
   useEffect(() => {
     const nav = navRef.current;
-    if (!nav || !document.querySelector("[data-pill-tone='light']")) return;
+    const lightAreas = document.querySelectorAll("[data-pill-tone='light']");
+    if (!nav || !lightAreas.length) return;
     let frame: number | null = null;
     const check = () => {
       frame = null;
-      const { left, width, top, height } = nav.getBoundingClientRect();
+      const { left, right, width, top, height } = nav.getBoundingClientRect();
       const y = top + height / 2;
+      // Looking up what's under a point is slow, so only once a light area is at the pill's height
+      const near = [...lightAreas].some((area) => {
+        const rect = area.getBoundingClientRect();
+        return rect.top <= y && rect.bottom >= y && rect.left < right && rect.right > left;
+      });
+      if (!near) return setLightBehind(false);
       const light = [.2, .5, .8].filter((at) => {
         const under = document.elementsFromPoint(left + width * at, y).find((element) => !nav.contains(element));
         return Boolean(under?.closest("[data-pill-tone='light']"));

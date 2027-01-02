@@ -100,7 +100,10 @@ export function createLightMap(area: Area, shape: Shape, scale: number) {
 
 export const glassPixelRatio = () => Math.min(window.devicePixelRatio || 1, 3);
 
+/* Not on phones and tablets: there it can take most of a frame, and Safari on the iPhone can't
+   do it anyway, so they all get the same frosted glass */
 export function supportsSvgBackdropFilter() {
+  if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return false;
   const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
   return Boolean(brands?.some(({ brand }) => brand === "Chromium"));
 }

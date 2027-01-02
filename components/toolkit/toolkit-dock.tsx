@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, memo, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isStack, mobileMore, mobileShown, opens, toolkit, type ToolkitItem, toolkitLeaves, type ToolkitStack, toolkitStacks } from "@/content/toolkit";
 import { ArrowIcon } from "../arrow-icon";
 import { GlassPanel } from "../liquid-glass";
@@ -41,9 +41,10 @@ const toolCount = (stack: ToolkitStack) => `${stack.children.length} tools`;
 const currentLayout = (): Layout => (window.matchMedia(DOCK_QUERY).matches ? "dock" : "panel");
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function ToolIcon({ id, name, src }: { id: string; name: string; src?: string }) {
+/* Memoised: there are dozens, and the section renders again for every icon the cursor crosses */
+const ToolIcon = memo(function ToolIcon({ id, name, src }: { id: string; name: string; src?: string }) {
   return src ? <Image className="tk-image" src={src} alt="" width={256} height={256} unoptimized draggable={false} /> : <InterimIcon id={id} name={name} />;
-}
+});
 
 function ReloadIcon() {
   return (
@@ -284,13 +285,19 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
     const panel = panelRef.current;
     const surface = surfaceRef.current;
     if (!stage || !dock || !panel || !surface) return;
-    const onDock = dock.offsetWidth > 0;
     const id = leaf ?? tip;
-    const layer = id && surface.querySelector<HTMLElement>(`[data-layer="${leaf ? "detail" : "tip"}-${id}"]`);
+    // Usually there's nothing to place, and this runs on every scroll: don't measure for it
+    if (!id) {
+      surface.dataset.open = "false";
+      surfaceBoxRef.current = null;
+      return;
+    }
+    const onDock = dock.offsetWidth > 0;
+    const layer = surface.querySelector<HTMLElement>(`[data-layer="${leaf ? "detail" : "tip"}-${id}"]`);
 
     /* What it points at, measured within the stage and ignoring any animation under way */
     let anchor: { x: number; top: number; bottom: number } | null = null;
-    if (id && onDock) {
+    if (onDock) {
       const place = magnifier.locate(id);
       // A tooltip rides on its icon as it swells; a description settles over where the icon rests
       if (place) anchor = { x: dock.offsetLeft + (leaf ? place.rest : place.centre), top: dock.offsetTop - (leaf ? 0 : place.rise), bottom: dock.offsetTop + dock.offsetHeight };
