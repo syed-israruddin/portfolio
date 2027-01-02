@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { type FocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { isStack, mobileMore, mobileShown, toolkit, type ToolkitItem, toolkitLeaves, type ToolkitStack, toolkitStacks } from "@/content/toolkit";
+import { isStack, mobileMore, mobileShown, opens, toolkit, type ToolkitItem, toolkitLeaves, type ToolkitStack, toolkitStacks } from "@/content/toolkit";
 import { ArrowIcon } from "../arrow-icon";
 import { GlassPanel } from "../liquid-glass";
 import { RippleText } from "../ripple-text";
@@ -27,7 +27,9 @@ const NEAR_RESET = 4; // how many icons, from the right, swell into the Reorgani
 
 const parentOf = new Map(toolkitLeaves.map((leaf) => [leaf.id, leaf.parent?.id ?? null]));
 const stackById = new Map(toolkitStacks.map((stack) => [stack.id, stack]));
-const leafById = new Map(toolkitLeaves.map((leaf) => [leaf.id, leaf]));
+/* The tools with a description to open. The others only show their name. */
+const describedLeaves = toolkitLeaves.filter(opens);
+const leafById = new Map(describedLeaves.map((leaf) => [leaf.id, leaf]));
 const itemById = new Map(toolkit.flatMap((group) => group.items.map((item) => [item.id, item])));
 const categoryOf = new Map(toolkit.flatMap((group) => group.items.map((item) => [item.id, group.category])));
 const nameOf = (id: string) => itemById.get(id)?.name ?? "";
@@ -56,7 +58,7 @@ function ReloadIcon() {
  * magnifying icons, tooltips that grow into descriptions, and stacks that unpack
  * into a smaller dock. Narrower ones get a labelled grid, two rows of three until "See
  * more" unfolds the rest, whose panel turns into each stack, with the same descriptions
- * popping out of the icons. Both read content/toolkit.ts and share one state, so
+ * popping out of the icons. Tools without a description show their name and open nothing. Both read content/toolkit.ts and share one state, so
  * resizing keeps whatever is open; CSS shows one layout at a time. The dock's icons can also be dragged into a new order,
  * which lasts until the page is reloaded; the grid always keeps the original one. The
  * handwritten notes around the dock fade while its icons are out of order.
@@ -122,8 +124,8 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   }, [show, stack]);
 
   const toggleMore = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    // From the keyboard, focus moves on to the first tool that has just appeared
-    show({ stack: null, leaf: null }, !expanded && event.detail === 0 ? `panel-item-${mobileMore[0].id}` : null, false);
+    // From the keyboard, focus moves on to the first tool to have appeared that opens
+    show({ stack: null, leaf: null }, !expanded && event.detail === 0 ? `panel-item-${mobileMore.find(opens)?.id}` : null, false);
     setNote(expanded ? "" : `${mobileMore.length} more tools shown.`);
     setExpanded(!expanded);
     // Folding up takes the button with it, so the page goes back to the top of the panel
@@ -210,8 +212,9 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
        space, and this way a scroll or a drag is never mistaken for a tap */
     const isOutside = ({ target }: PointerEvent) => {
       if (!(target instanceof Element)) return true;
-      // The grid fills most of a phone, so the gaps between its icons close a description too
-      if (leaf && target.closest(".tk-panel")) return !target.closest("button");
+      // The grid fills most of a phone, so the gaps between its icons close a description too,
+      // and so do icons that have none of their own
+      if (leaf && target.closest(".tk-panel, div.tk-button")) return !target.closest("button");
       return !target.closest("[data-tk-inside]");
     };
     let start: { x: number; y: number } | null = null;
@@ -248,12 +251,16 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
     const dock = dockRef.current;
     const panel = panelRef.current;
     magnifier.update(stack ?? "main", leaf);
-    const active = panel?.querySelector<HTMLElement>(`[data-view="${stack ?? "main"}"]`);
+    const main = panel?.querySelector<HTMLElement>("[data-view='main']");
+    const active = stack ? panel?.querySelector<HTMLElement>(`[data-view="${stack}"]`) : main;
     const row = dock?.querySelector<HTMLElement>("[data-view='main']");
     if (row?.offsetWidth) dock?.style.setProperty("--row-width", `${row.offsetWidth}px`);
     // While the grid folds or unfolds the glass is measured every frame, so it mustn't ease as well
     if (panel) panel.dataset.folding = String(!stack && Boolean(moreRef.current?.getAnimations().length));
-    if (active?.offsetHeight) panel?.style.setProperty("--glass-height", `${active.offsetHeight}px`);
+    if (active?.offsetHeight) {
+      panel?.style.setProperty("--glass-height", `${active.offsetHeight}px`);
+      panel?.style.setProperty("--view-height", `${active.offsetHeight - (stack ? 0 : (moreRef.current?.offsetHeight ?? 0))}px`);
+    }
     for (const root of [dock, panel]) {
       if (!root?.offsetWidth) continue; // the layout that isn't showing
       root.querySelectorAll<HTMLElement>("[data-from]").forEach((element) => {
@@ -377,11 +384,10 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
     let box = leaf ? surfaceBoxRef.current : null;
     if (!leaf && stack) {
       const active = panel.querySelector<HTMLElement>(`[data-view="${stack}"]`);
-      if (!active) return;
+      const main = panel.querySelector<HTMLElement>("[data-view='main']");
+      if (!active || !main) return;
       // Where it will settle: centred in the panel, once "See more" has folded away
-      const settled = Math.max(
-        ...Array.from(panel.querySelectorAll<HTMLElement>("[data-view]"), (each) => each.offsetHeight - (each.dataset.view === "main" ? (moreRef.current?.offsetHeight ?? 0) : 0)),
-      );
+      const settled = Math.max(active.offsetHeight, main.offsetHeight - (moreRef.current?.offsetHeight ?? 0));
       const top = panel.getBoundingClientRect().top + (settled - active.offsetHeight) / 2;
       box = { top, bottom: top + active.offsetHeight };
     }
@@ -441,29 +447,45 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   };
 
   /* ---------- Rendering ---------- */
-  const renderButton = (item: ToolkitItem, layout: Layout) => {
+  const renderTool = (item: ToolkitItem, layout: Layout) => {
     const family = isStack(item);
     const open = family ? stack === item.id : leaf === item.id;
-    return (
-      <button
-        key={item.id}
-        type="button"
-        className="tk-button"
-        data-tk={`${layout}-item-${item.id}`}
-        data-item={item.id}
-        data-open={open}
-        data-from={parentOf.get(item.id) ?? undefined}
-        aria-label={family ? `${item.name}, ${toolCount(item)}` : item.name}
-        aria-description={layout === "dock" ? categoryOf.get(item.id) : undefined}
-        aria-keyshortcuts={layout === "dock" && !parentOf.get(item.id) ? "Shift+ArrowLeft Shift+ArrowRight" : undefined}
-        aria-expanded={open}
-        aria-controls={family ? `tk-${layout}-${item.id}` : `tk-detail-${item.id}`}
-        onClick={() => activate(item)}
-      >
+    const shared = {
+      className: "tk-button",
+      "data-item": item.id,
+      "data-from": parentOf.get(item.id) ?? undefined,
+      "aria-label": family ? `${item.name}, ${toolCount(item)}` : item.name,
+      "aria-description": layout === "dock" ? categoryOf.get(item.id) : undefined,
+      "aria-keyshortcuts": layout === "dock" && !parentOf.get(item.id) ? "Shift+ArrowLeft Shift+ArrowRight" : undefined,
+    };
+    const face = (
+      <>
         <span className={`tk-icon${family ? " tk-icon--stack" : ""}`} data-slot={item.id}>
           <ToolIcon id={item.id} name={item.name} src={icons[item.id]} />
         </span>
         {layout === "panel" && <span className="tk-button__label">{item.short ?? item.name}</span>}
+      </>
+    );
+    // Nothing to open, so not a button. On the dock it still takes focus, for its tooltip and to be rearranged.
+    if (!opens(item)) {
+      return (
+        <div key={item.id} {...shared} role="img" tabIndex={layout === "dock" ? 0 : undefined}>
+          {face}
+        </div>
+      );
+    }
+    return (
+      <button
+        key={item.id}
+        {...shared}
+        type="button"
+        data-tk={`${layout}-item-${item.id}`}
+        data-open={open}
+        aria-expanded={open}
+        aria-controls={family ? `tk-${layout}-${item.id}` : `tk-detail-${item.id}`}
+        onClick={() => activate(item)}
+      >
+        {face}
         <span className="tk-button__dot" aria-hidden="true" />
       </button>
     );
@@ -549,8 +571,8 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
             {order.flatMap((id, slot) => {
               const item = itemById.get(id);
               if (!item) return [];
-              const button = renderButton(item, "dock");
-              return groupStarts.has(slot) ? [<span key={`divider-${slot}`} className="tk-divider" aria-hidden="true" />, button] : [button];
+              const tool = renderTool(item, "dock");
+              return groupStarts.has(slot) ? [<span key={`divider-${slot}`} className="tk-divider" aria-hidden="true" />, tool] : [tool];
             })}
           </div>
           <button
@@ -582,20 +604,20 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
             >
               {renderBack("dock", item.id)}
               <span className="tk-divider" aria-hidden="true" />
-              <div className="tk-group">{item.children.map((child) => renderButton(child, "dock"))}</div>
+              <div className="tk-group">{item.children.map((child) => renderTool(child, "dock"))}</div>
             </div>
           ))}
         </div>
 
-        {/* Phones and tablets: the grid, whose panel becomes each stack. Every view
-            shares one cell, which keeps the grid's height while the glass shrinks. */}
+        {/* Phones and tablets: the grid, whose panel becomes each stack. It keeps the grid's
+            height while the glass shrinks, and only grows for a stack that needs more. */}
         <div ref={panelRef} className="tk-panel">
           <GlassPanel className="tk-glass" radius={32} data-tk-inside data-pill-avoid />
           <div className="tk-view" data-view="main" data-active={!stack} inert={Boolean(stack)} data-tk-inside>
-            <div className="tk-grid">{mobileShown.map((item) => renderButton(item, "panel"))}</div>
+            <div className="tk-grid">{mobileShown.map((item) => renderTool(item, "panel"))}</div>
             <div ref={moreRef} id="tk-more" className="tk-more" data-open={unfolded} inert={!unfolded}>
               <div className="tk-more__clip">
-                <div className="tk-grid">{mobileMore.map((item) => renderButton(item, "panel"))}</div>
+                <div className="tk-grid">{mobileMore.map((item) => renderTool(item, "panel"))}</div>
               </div>
             </div>
             <button
@@ -616,7 +638,7 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
                 {renderBack("panel", item.id)}
                 <h3 className="tk-view__title">{item.name}</h3>
                 <p className="tk-view__text">{item.intro}</p>
-                <div className="tk-view__tools">{item.children.map((child) => renderButton(child, "panel"))}</div>
+                <div className="tk-view__tools">{item.children.map((child) => renderTool(child, "panel"))}</div>
               </div>
             );
           })}
@@ -632,7 +654,7 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
                 {isStack(item) && <span>{toolCount(item)}</span>}
               </div>
             ))}
-            {toolkitLeaves.map((item) => (
+            {describedLeaves.map((item) => (
               <div
                 key={item.id}
                 id={`tk-detail-${item.id}`}
