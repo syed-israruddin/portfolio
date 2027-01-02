@@ -116,11 +116,6 @@
 
 .tk-tile svg { display: block; width: 92%; height: 92%; }
 .tk-tile text { font-family: inherit; }
-.tk-tile[data-tone="violet"] { background: linear-gradient(#9b7bff, #6a3df0); color: #fff; }
-.tk-tile[data-tone="amber"] { background: linear-gradient(#ffd27a, #ffae2e); color: #2b1600; }
-.tk-tile[data-tone="crimson"] { background: linear-gradient(#e3e3e3, #fff); color: #c3141b; }
-.tk-tile[data-tone="lime"] { background: #a6f070; color: #101a14; }
-.tk-tile[data-tone="clay"] { background: #d97757; color: #fff; }
 .tk-tile[data-tone="teal"] { background: linear-gradient(#17c3b2, #0a8f86); color: #fff; }
 
 /* Stacks: two turned sheets behind the icon, fanning out a little when pointed at */
