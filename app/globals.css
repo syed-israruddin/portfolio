@@ -10,7 +10,9 @@
 
 * { box-sizing: border-box; }
 
-html { color-scheme: dark; scroll-behavior: smooth; }
+/* No `scroll-behavior: smooth` here: opening a link to a section, Safari would still be gliding
+   there when glass-nav.tsx jumps to it, and carry on far past it */
+html { color-scheme: dark; }
 
 body {
   margin: 0;
