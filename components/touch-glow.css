@@ -1,0 +1,109 @@
+/*
+ * The home page's glow on phones and tablets: one light, fixed behind every section.
+ * touch-glow.tsx sets the values below and moves the path with the scroll; the drift
+ * and breathing run here. Only transform and opacity ever change, so the gradient is
+ * painted once.
+ */
+.touch-glow,
+.touch-glow-end { display: none; }
+
+/* No cursor to follow. Repeated in touch-glow.tsx */
+@media (hover: none) and (pointer: coarse) {
+  .touch-glow {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: -2; /* over the maroon, under the noise, like the cursor glow */
+    height: 100lvh; /* the screen without the browser's toolbar, so it never resizes as that slides away */
+    overflow-x: clip; /* never widens the page */
+    pointer-events: none;
+  }
+
+  /* It stands in for the cursor glow, which keeps its box for its own measurements */
+  .touch-glow ~ .redesign-canvas__glow { visibility: hidden; }
+
+  /* Its top left corner is the centre of the light: at rest, the same spot in the hero as the cursor glow */
+  .touch-glow__path {
+    height: 100svh;
+    transform: translate3d(var(--glow-x), var(--glow-y), 0);
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* There and back on a sine curve. Starting half way through puts it in the middle */
+  .touch-glow__drift-x,
+  .touch-glow__drift-y {
+    animation: calc(var(--glow-drift-duration) / 2) cubic-bezier(.37, 0, .63, 1) calc(var(--glow-drift-duration) / -4) infinite alternate;
+  }
+
+  .touch-glow__drift-x { --glow-drift-duration: var(--glow-drift-x-duration); animation-name: touch-glow-drift-x; }
+  .touch-glow__drift-y { --glow-drift-duration: var(--glow-drift-y-duration); animation-name: touch-glow-drift-y; }
+
+  /* Painted at its largest and only ever scaled down, so breathing never needs a sharper copy */
+  .touch-glow__source {
+    --glow-diameter: calc((100vw + 184svh) / 2 * var(--glow-size) * var(--glow-breath));
+
+    position: absolute;
+    top: calc(var(--glow-diameter) / -2);
+    left: calc(var(--glow-diameter) / -2);
+    width: var(--glow-diameter);
+    height: var(--glow-diameter);
+    border-radius: 50%;
+    background: var(--hh-glow-gradient);
+    transform: scale(calc(1 / var(--glow-breath)));
+    will-change: transform, opacity;
+    animation: touch-glow-breathe calc(var(--glow-breath-duration) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate;
+  }
+
+  .touch-glow[data-paused] * { animation-play-state: paused; }
+
+  /*
+   * The light melts into the maroon over the last of the page. Safari draws nothing
+   * below the end of a page, only its background colour, and that shows under its
+   * floating toolbar: without this the light would stop there in a straight line.
+   */
+  .touch-glow-end {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -2; /* over the light, under the noise */
+    height: 240px;
+    background: var(--hh-bg);
+    -webkit-mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, .78) 22%, rgba(0, 0, 0, .4) 48%, rgba(0, 0, 0, .12) 75%, transparent);
+    mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, .78) 22%, rgba(0, 0, 0, .4) 48%, rgba(0, 0, 0, .12) 75%, transparent);
+    pointer-events: none;
+  }
+}
+
+/* Phones on their side: Safari leaves plain margins beside the notch, so the light fades before it meets them */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  .touch-glow::after {
+    position: absolute;
+    inset: 0 0 -100px; /* the light carries on below the layer, under the toolbar */
+    background: linear-gradient(to right, var(--hh-bg), transparent 18%, transparent 82%, var(--hh-bg));
+    content: "";
+  }
+}
+
+@keyframes touch-glow-drift-x {
+  from { transform: translate3d(calc(var(--glow-drift-x) * -1), 0, 0); }
+  to { transform: translate3d(var(--glow-drift-x), 0, 0); }
+}
+
+@keyframes touch-glow-drift-y {
+  from { transform: translate3d(0, calc(var(--glow-drift-y) * -1), 0); }
+  to { transform: translate3d(0, var(--glow-drift-y), 0); }
+}
+
+@keyframes touch-glow-breathe {
+  from { transform: scale(calc(1 / var(--glow-breath))); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .touch-glow * { animation: none; }
+}

@@ -12,6 +12,8 @@
   /* Glass surfaces: the pill and GlassPanel (liquid-glass.tsx has the light and refraction) */
   --glass-fill: rgba(255, 255, 255, .1);
   --glass-frost: blur(2px);
+  /* The lighter red light, shared by the cursor glow and the one on phones and tablets (touch-glow.css) */
+  --hh-glow-gradient: radial-gradient(circle closest-side, var(--hh-bg-glow) 0%, #5e0000 50%, #2d0000 85%, var(--hh-bg) 100%);
 
   position: relative;
   isolation: isolate;
@@ -36,7 +38,7 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle closest-side, var(--hh-bg-glow) 0%, #5e0000 50%, #2d0000 85%, var(--hh-bg) 100%);
+  background: var(--hh-glow-gradient);
   transform: translate3d(0, calc(85svh - 50%), 0); /* centre at 85svh until HeroGlow takes over */
   will-change: transform;
   pointer-events: none;
