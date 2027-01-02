@@ -25,13 +25,15 @@ export type ToolkitStack = {
 };
 
 export type ToolkitItem = ToolkitTool | ToolkitStack;
-export type ToolkitGroup = { category: string; items: ToolkitItem[] };
+/* `note` is handwritten beside the group on the desktop dock */
+export type ToolkitGroup = { category: string; note: string; items: ToolkitItem[] };
 
 export const isStack = (item: ToolkitItem): item is ToolkitStack => "children" in item;
 
 export const toolkit: ToolkitGroup[] = [
   {
     category: "Design",
+    note: "design toolkit",
     items: [
       {
         id: "figma", name: "Figma",
@@ -65,6 +67,7 @@ export const toolkit: ToolkitGroup[] = [
   },
   {
     category: "AI",
+    note: "AI stack",
     items: [
       {
         id: "claude", name: "Claude",
@@ -81,6 +84,7 @@ export const toolkit: ToolkitGroup[] = [
   },
   {
     category: "Motion",
+    note: "making\nthings move",
     items: [
       { id: "rive", name: "Rive", description: "I design animations that respond to what someone does, like pressing a button or dragging a control." },
       { id: "lottiefiles", name: "LottieFiles", description: "I preview lightweight animations and check their timing at the size they’ll appear in the interface." },
@@ -88,6 +92,7 @@ export const toolkit: ToolkitGroup[] = [
   },
   {
     category: "Build & Ship",
+    note: "bringing the canvas to life",
     items: [
       { id: "xcode", name: "Xcode", description: "I build and test iOS interfaces, checking how they behave on different devices." },
       { id: "swiftui", name: "SwiftUI", description: "I used SwiftUI to bring screens I designed for Omawe into the shipped app." },

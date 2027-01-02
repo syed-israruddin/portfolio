@@ -198,6 +198,7 @@
   /* Smaller on narrower screens, leaving the bar room to grow under the cursor */
   --tk-size: 40px;
   --tk-slot: 47px;
+  --tk-divider: 17px;
   --tk-pad: 15px; /* the glass around the icons, the same on all four sides */
 
   position: relative;
@@ -226,7 +227,7 @@
 
 .tk-group { display: flex; }
 
-.tk-divider { position: relative; align-self: stretch; width: 17px; pointer-events: none; }
+.tk-divider { position: relative; align-self: stretch; width: var(--tk-divider); pointer-events: none; }
 .tk-divider::before { position: absolute; top: 18px; bottom: 18px; left: 8px; width: 1px; background: rgba(255, 235, 235, .2); content: ""; }
 
 /* Buttons keep their resting slots, edge to edge; dock-magnifier.ts moves and scales the
@@ -243,6 +244,35 @@
 .tk-dock .tk-button[data-held] .tk-icon { filter: drop-shadow(0 10px 12px rgba(20, 0, 0, .55)); }
 [data-tk-dragging],
 [data-tk-dragging] * { cursor: grabbing !important; }
+
+/* Handwritten notes around the dock (dock-notes.tsx), behind its icons and tooltips */
+.tk-notes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  color: rgba(255, 235, 235, .62);
+  font-size: 1rem;
+  line-height: .95;
+  text-align: center;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 500ms ease 250ms, visibility 0s; /* back once the Reorganise button has gone */
+}
+
+.tk-notes[data-shown="false"] { visibility: hidden; opacity: 0; transition: opacity 260ms ease, visibility 0s 260ms; }
+
+/* A point on the glass's edge, in the middle of the note's group */
+.tk-note {
+  position: absolute;
+  left: calc(50% + var(--slots) * var(--tk-slot) + var(--dividers) * var(--tk-divider));
+}
+
+.tk-note[data-side="above"] { top: 0; }
+.tk-note[data-side="below"] { top: 100%; }
+.tk-note__text { position: absolute; translate: -50% -50%; }
+.tk-note__arrow { position: absolute; top: 0; left: 0; overflow: visible; }
 
 /* Puts a rearranged dock back in order. Sits over the end of the resting bar. */
 .tk-reset {
