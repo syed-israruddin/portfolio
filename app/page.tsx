@@ -5,6 +5,7 @@ import { HeroHeader } from "@/components/hero-header";
 import { RedesignFooter } from "@/components/redesign-footer";
 import { ResumeSection } from "@/components/resume-section";
 import { ToolkitSection } from "@/components/toolkit/toolkit-section";
+import { TouchGlow } from "@/components/touch-glow";
 import { WorkShowcase } from "@/components/work-showcase";
 import "@/components/redesign-canvas.css";
 
@@ -16,6 +17,7 @@ export default function HomePage() {
   return (
     <main>
       <div className="redesign-canvas">
+        <TouchGlow />
         <HeroGlow />
         <HeroHeader />
         <WorkShowcase />

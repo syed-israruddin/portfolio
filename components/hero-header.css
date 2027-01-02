@@ -50,6 +50,26 @@
   content: "";
 }
 
+/*
+ * Phones and tablets: the blur carries on up behind the clock to the top of the screen,
+ * with the same fade at the bottom. Safari paints a flat colour there when it finds a
+ * bar pinned to the top of the page, but ignores one taller than the screen, so the bar
+ * gets empty space underneath (which takes no taps).
+ */
+@media (hover: none) and (pointer: coarse) {
+  .hero-header__bar {
+    --bar-below: 120lvh;
+    --blur-above: 120px;
+    padding-bottom: var(--bar-below);
+  }
+
+  .hero-header__bar::before {
+    inset: calc(var(--blur-above) * -1) 0 calc(var(--bar-below) - 28px);
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 calc((100% - var(--blur-above)) * .55));
+    mask-image: linear-gradient(to top, transparent, #000 calc((100% - var(--blur-above)) * .55));
+  }
+}
+
 .hero-header__identity,
 .hero-header__email {
   color: var(--hh-text);
