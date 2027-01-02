@@ -113,14 +113,14 @@ const mobileItems = toolkit.flatMap((group) => group.items).sort((a, b) => mobil
 export const mobileShown = mobileItems.slice(0, MOBILE_SHOWN);
 export const mobileMore = mobileItems.slice(MOBILE_SHOWN);
 
-export type ToolkitLeaf = ToolkitTool & { category: string; parent: ToolkitStack | null };
+export type ToolkitLeaf = ToolkitTool & { parent: ToolkitStack | null };
 
 /* Every stack, and every other tool, in page order */
 export const toolkitStacks: ToolkitStack[] = toolkit.flatMap((group) => group.items.filter(isStack));
 export const toolkitLeaves: ToolkitLeaf[] = toolkit.flatMap((group) =>
   group.items.flatMap((item): ToolkitLeaf[] =>
     isStack(item)
-      ? item.children.map((child) => ({ ...child, category: group.category, parent: item }))
-      : [{ ...item, category: group.category, parent: null }],
+      ? item.children.map((child) => ({ ...child, parent: item }))
+      : [{ ...item, parent: null }],
   ),
 );

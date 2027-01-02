@@ -444,7 +444,6 @@ div.tk-button { cursor: default; user-select: none; -webkit-user-select: none; }
 .tk-detail__icon { display: block; width: 40px; height: 40px; }
 .tk-detail p { margin: 0; }
 .tk-detail__name { font-size: 1rem; font-weight: 550; line-height: 1.25; }
-.tk-detail__category { color: var(--tk-muted); font-size: .8125rem; line-height: 1.4; }
 .tk-detail__description { grid-column: 1 / -1; color: var(--hh-text); font-size: .9375rem; line-height: 1.5; }
 
 /* ---------- Panel (phones and tablets) ---------- */

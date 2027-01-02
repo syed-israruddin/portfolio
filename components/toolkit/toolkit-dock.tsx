@@ -509,7 +509,7 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   /* The last few icons swell over the Reorganise button, so it steps back while they do */
   const resetCovered = !leaf && pointedAt !== null && order.indexOf(pointedAt) >= order.length - NEAR_RESET;
   const announcement = openLeaf
-    ? `${openLeaf.name}. ${openLeaf.category}. ${openLeaf.description}`
+    ? `${openLeaf.name}. ${openLeaf.description}`
     : openStack
       ? `${openStack.name}, ${toolCount(openStack)}. ${openStack.intro}`
       : note;
@@ -667,12 +667,9 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
                 <span className="tk-detail__icon">
                   <ToolIcon id={item.id} name={item.name} src={icons[item.id]} />
                 </span>
-                <div>
-                  <p id={`tk-detail-${item.id}-name`} className="tk-detail__name">
-                    {item.name}
-                  </p>
-                  <p className="tk-detail__category">{item.category}</p>
-                </div>
+                <p id={`tk-detail-${item.id}-name`} className="tk-detail__name">
+                  {item.name}
+                </p>
                 <p className="tk-detail__description">{item.description}</p>
               </div>
             ))}
