@@ -26,6 +26,7 @@ export const TOUCH_GLOW = {
   settle: 650, // ms for the light to catch up once scrolling stops
   drift: { x: 6, y: 5, xDuration: 24, yDuration: 31 }, // % of the viewport either way, and seconds there and back
   breath: { scale: 1.1, duration: 19 }, // largest size, and seconds out and back
+  idleRate: 10, // times a second it's moved by those two: steps too small to see, and the screen can rest in between
 };
 
 /* Who gets this glow. The first two conditions are repeated in touch-glow.css */
@@ -85,7 +86,18 @@ function lightAt(stops: Stop[], scroll: number): Light {
   );
 }
 
-/* Moves the light with the scroll until the returned function is called */
+/* The drift and breathing, which depend only on the time, so they never jump or need keeping in step */
+function ambientAt(time: number) {
+  const { drift, breath } = TOUCH_GLOW;
+  const turn = (duration: number) => ((time / 1000) * 2 * Math.PI) / duration;
+  return {
+    x: drift.x * Math.sin(turn(drift.xDuration)),
+    y: drift.y * Math.sin(turn(drift.yDuration)),
+    scale: 1 + ((breath.scale - 1) * (1 - Math.cos(turn(breath.duration)))) / 2,
+  };
+}
+
+/* Moves the light, by itself and with the scroll, until the returned function is called */
 function followScroll(layer: HTMLElement, path: HTMLElement, source: HTMLElement) {
   let stops = measureStops(layer, path);
   if (!stops.length) return () => {};
@@ -98,12 +110,15 @@ function followScroll(layer: HTMLElement, path: HTMLElement, source: HTMLElement
   const stiffness = 5.83 / (TOUCH_GLOW.settle / 1000); // within 2% of the target after `settle`
   const light = [...lightAt(stops, window.scrollY)];
   const velocity = light.map(() => 0);
+  const began = performance.now();
   let frame: number | null = null;
+  let idle: number | undefined;
   let lastTime = 0;
 
   const render = () => {
     const [x, y, size, intensity] = light;
-    path.style.transform = `translate3d(${x * 100}vw, ${y * 100}lvh, 0) scale(${size})`;
+    const ambient = ambientAt(performance.now() - began);
+    path.style.transform = `translate3d(calc(${x * 100}vw + ${ambient.x * size}vw), calc(${y * 100}lvh + ${ambient.y * size}svh), 0) scale(${size * ambient.scale})`;
     source.style.opacity = String(intensity);
   };
 
@@ -132,15 +147,19 @@ function followScroll(layer: HTMLElement, path: HTMLElement, source: HTMLElement
   };
 
   const pause = () => {
+    window.clearInterval(idle);
     if (frame !== null) cancelAnimationFrame(frame);
     frame = null;
     lastTime = 0;
   };
 
   const onVisibilityChange = () => {
-    layer.toggleAttribute("data-paused", document.hidden); // holds the drift and breathing too
-    if (document.hidden) pause();
-    else start();
+    pause();
+    if (document.hidden) return;
+    start();
+    idle = window.setInterval(() => {
+      if (frame === null) render(); // the scroll is already drawing every frame otherwise
+    }, 1000 / TOUCH_GLOW.idleRate);
   };
 
   // Rotation, resizing, images loading, the dock opening: anything that moves the sections
@@ -160,7 +179,6 @@ function followScroll(layer: HTMLElement, path: HTMLElement, source: HTMLElement
     window.removeEventListener("scroll", start);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     // Back to the resting place in the stylesheet
-    layer.removeAttribute("data-paused");
     path.style.transform = source.style.opacity = "";
   };
 }
@@ -169,8 +187,9 @@ function followScroll(layer: HTMLElement, path: HTMLElement, source: HTMLElement
  * The home page's red glow on phones and tablets, where there is no cursor to follow
  * (HeroGlow does that on desktop). One light, fixed behind the whole page, travels
  * around the screen as its sections scroll by, and drifts and breathes very slowly by
- * itself. Those last two are CSS animations, so nothing runs here unless the page is
- * scrolling. With reduced motion it stays still, where it rests in the hero.
+ * itself. It moves every frame only while the page scrolls: each move makes the phone
+ * redraw and blur the whole screen, so at rest it takes a few small steps a second
+ * instead. With reduced motion it stays still, where it rests in the hero.
  */
 export function TouchGlow() {
   const layerRef = useRef<HTMLDivElement>(null);
@@ -197,28 +216,19 @@ export function TouchGlow() {
     };
   }, []);
 
-  const { stops, size, drift, breath } = TOUCH_GLOW;
+  const { stops, size, breath } = TOUCH_GLOW;
   const style: Record<string, string | number> = {
     "--glow-x": `${stops[0].x * 100}%`,
     "--glow-y": `${stops[0].y * 100}%`,
     "--glow-size": size,
-    "--glow-drift-x": `${drift.x}vw`,
-    "--glow-drift-y": `${drift.y}svh`,
-    "--glow-drift-x-duration": `${drift.xDuration}s`,
-    "--glow-drift-y-duration": `${drift.yDuration}s`,
     "--glow-breath": breath.scale,
-    "--glow-breath-duration": `${breath.duration}s`,
   };
 
   return (
     <>
       <div ref={layerRef} className="touch-glow" style={style} aria-hidden="true">
         <div ref={pathRef} className="touch-glow__path">
-          <div className="touch-glow__drift-x">
-            <div className="touch-glow__drift-y">
-              <div ref={sourceRef} className="touch-glow__source" />
-            </div>
-          </div>
+          <div ref={sourceRef} className="touch-glow__source" />
         </div>
       </div>
       <div className="touch-glow-end" aria-hidden="true" />

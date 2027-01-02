@@ -33,19 +33,20 @@ export function HeroGlow() {
     const rest = () => ({ x: REST.x * area.clientWidth, y: anchor.offsetTop + REST.y * anchor.offsetHeight });
     let target = rest();
     let current = { ...target };
+    let radius = 0;
     let pointer: { x: number; y: number } | null = null;
     let frame: number | null = null;
     let lastTime = 0;
 
     const render = () => {
       // The glow box is centred on its own midpoint
-      const radius = glow.offsetWidth / 2;
       glow.style.transform = `translate3d(${current.x - radius}px, ${current.y - radius}px, 0)`;
     };
 
     const layout = () => {
       const diameter = diameterFor(area.clientWidth, anchor.offsetHeight);
       glow.style.width = glow.style.height = `${diameter}px`;
+      radius = glow.offsetWidth / 2;
       if (!pointer) target = current = rest();
       render();
     };

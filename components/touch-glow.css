@@ -1,8 +1,7 @@
 /*
  * The home page's glow on phones and tablets: one light, fixed behind every section.
- * touch-glow.tsx sets the values below and moves the path with the scroll; the drift
- * and breathing run here. Only transform and opacity ever change, so the gradient is
- * painted once.
+ * touch-glow.tsx sets the values below and moves it. Only transform and opacity ever
+ * change, so the gradient is painted once.
  */
 .touch-glow,
 .touch-glow-end { display: none; }
@@ -32,15 +31,6 @@
     will-change: transform;
   }
 
-  /* There and back on a sine curve. Starting half way through puts it in the middle */
-  .touch-glow__drift-x,
-  .touch-glow__drift-y {
-    animation: calc(var(--glow-drift-duration) / 2) cubic-bezier(.37, 0, .63, 1) calc(var(--glow-drift-duration) / -4) infinite alternate;
-  }
-
-  .touch-glow__drift-x { --glow-drift-duration: var(--glow-drift-x-duration); animation-name: touch-glow-drift-x; }
-  .touch-glow__drift-y { --glow-drift-duration: var(--glow-drift-y-duration); animation-name: touch-glow-drift-y; }
-
   /* Painted at its largest and only ever scaled down, so breathing never needs a sharper copy */
   .touch-glow__source {
     --glow-diameter: calc((100vw + 184svh) / 2 * var(--glow-size) * var(--glow-breath));
@@ -53,11 +43,8 @@
     border-radius: 50%;
     background: var(--hh-glow-gradient);
     transform: scale(calc(1 / var(--glow-breath)));
-    will-change: transform, opacity;
-    animation: touch-glow-breathe calc(var(--glow-breath-duration) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate;
+    will-change: opacity;
   }
-
-  .touch-glow[data-paused] * { animation-play-state: paused; }
 
   /*
    * The light melts into the maroon over the last of the page. Safari draws nothing
@@ -87,23 +74,4 @@
     background: linear-gradient(to right, var(--hh-bg), transparent 18%, transparent 82%, var(--hh-bg));
     content: "";
   }
-}
-
-@keyframes touch-glow-drift-x {
-  from { transform: translate3d(calc(var(--glow-drift-x) * -1), 0, 0); }
-  to { transform: translate3d(var(--glow-drift-x), 0, 0); }
-}
-
-@keyframes touch-glow-drift-y {
-  from { transform: translate3d(0, calc(var(--glow-drift-y) * -1), 0); }
-  to { transform: translate3d(0, var(--glow-drift-y), 0); }
-}
-
-@keyframes touch-glow-breathe {
-  from { transform: scale(calc(1 / var(--glow-breath))); }
-  to { transform: scale(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .touch-glow * { animation: none; }
 }
