@@ -8,6 +8,7 @@ import { GlassPanel } from "../liquid-glass";
 import { RippleText } from "../ripple-text";
 import { useScrollReveal } from "../use-scroll-reveal";
 import { centreIn, createDockMagnifier } from "./dock-magnifier";
+import { DockNotes } from "./dock-notes";
 import { InterimIcon } from "./interim-icons";
 import { DEFAULT_ORDER, useDockDrag } from "./use-dock-drag";
 import "./toolkit-dock.css";
@@ -55,10 +56,10 @@ function ReloadIcon() {
  * magnifying icons, tooltips that grow into descriptions, and stacks that unpack
  * into a smaller dock. Narrower ones get a labelled grid, two rows of three until "See
  * more" unfolds the rest, whose panel turns into each stack, with the same descriptions
- * popping out of the icons. Both read
- * content/toolkit.ts and share one state, so resizing keeps whatever is open; CSS
- * shows one layout at a time. The dock's icons can also be dragged into a new order,
- * which lasts until the page is reloaded; the grid always keeps the original one.
+ * popping out of the icons. Both read content/toolkit.ts and share one state, so
+ * resizing keeps whatever is open; CSS shows one layout at a time. The dock's icons can also be dragged into a new order,
+ * which lasts until the page is reloaded; the grid always keeps the original one. The
+ * handwritten notes around the dock fade while its icons are out of order.
  */
 export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
   const { ref: sectionRef, isVisible } = useScrollReveal<HTMLElement>(0.2);
@@ -531,6 +532,7 @@ export function ToolkitDock({ icons }: { icons: Record<string, string> }) {
         {/* Wide screens: the dock */}
         <div ref={dockRef} className="tk-dock" onFocus={onDockFocus} onBlur={onDockBlur} data-pill-avoid>
           <GlassPanel className="tk-glass" radius={26} data-tk-inside />
+          <DockNotes shown={!stack && !dragging && !reordered} />
           <div
             className="tk-row"
             role="group"
