@@ -10,9 +10,8 @@ export type ToolkitTool = {
   name: string;
   /* Used in the mobile grid and stacks, where space is tight */
   short?: string;
-  /* Defaults to the group's category */
-  category?: string;
-  description: string;
+  /* null: an icon and a name, with nothing to open */
+  description: string | null;
 };
 
 /* A family of tools: opens its children, and shows its intro while open */
@@ -30,6 +29,9 @@ export type ToolkitGroup = { category: string; note: string; items: ToolkitItem[
 
 export const isStack = (item: ToolkitItem): item is ToolkitStack => "children" in item;
 
+/* Whether clicking it does anything */
+export const opens = (item: ToolkitItem) => isStack(item) || item.description !== null;
+
 export const toolkit: ToolkitGroup[] = [
   {
     category: "Design",
@@ -37,32 +39,30 @@ export const toolkit: ToolkitGroup[] = [
     items: [
       {
         id: "figma", name: "Figma",
-        intro: "I use Figma to work out how a flow should feel, then turn the patterns that work into reusable components.",
+        intro: "Home sweet home. Figma is my first port of call when figuring out how a flow should look and feel.",
         children: [
-          { id: "figma-motion", name: "Figma Motion", short: "Motion", category: "Motion", description: "I fine-tune timing and easing right alongside the screens I’m designing." },
-          { id: "figma-make", name: "Figma Make", short: "Make", category: "AI & Prototyping", description: "I turn a design into something I can try, especially when a static screen leaves an interaction open to interpretation." },
+          { id: "figma-motion", name: "Figma Motion", short: "Motion", description: null },
+          { id: "figma-make", name: "Figma Make", short: "Make", description: null },
         ]
       },
       {
         id: "adobe-creative-cloud", name: "Adobe Creative Cloud", short: "Adobe",
-        intro: "I use these three tools for the graphic design work that goes into a finished project.",
+        intro: "My original toolkit. Long before I was designing interfaces, I was designing just about everything else in these three. I still use the suite to play around with typography, explore illustration and create little things that bring me joy.",
         children: [
-          { id: "indesign", name: "Adobe InDesign", short: "InDesign", description: "I use Data Merge to turn a spreadsheet of student names into individually typeset certificates." },
-          { id: "illustrator", name: "Adobe Illustrator", short: "Illustrator", description: "I draw and refine vector artwork, checking that the details hold up at small sizes." },
-          { id: "photoshop", name: "Adobe Photoshop", short: "Photoshop", description: "I retouch photos and build compositions for mockups and case studies." },
+          { id: "indesign", name: "Adobe InDesign", short: "InDesign", description: null },
+          { id: "illustrator", name: "Adobe Illustrator", short: "Illustrator", description: null },
+          { id: "photoshop", name: "Adobe Photoshop", short: "Photoshop", description: null },
         ]
       },
       {
         id: "affinity", name: "Affinity",
-        intro: "I use the Affinity suite for illustration, photo editing and page layout.",
+        intro: "Another familiar trio from my graphic design days. Still very much in rotation.",
         children: [
-          { id: "affinity-designer", name: "Affinity Designer", short: "Designer", description: "I use precise curves and shapes to build scalable graphics." },
-          { id: "affinity-photo", name: "Affinity Photo", short: "Photo", description: "I adjust colour and lighting so photos feel consistent when they sit side by side." },
-          { id: "affinity-publisher", name: "Affinity Publisher", short: "Publisher", description: "I use grids and text styles to keep longer documents easy to follow." },
+          { id: "affinity-designer", name: "Affinity Designer", short: "Designer", description: null },
+          { id: "affinity-photo", name: "Affinity Photo", short: "Photo", description: null },
+          { id: "affinity-publisher", name: "Affinity Publisher", short: "Publisher", description: null },
         ]
       },
-      { id: "sketch", name: "Sketch", description: "I explore native interface layouts and compare variations of the same screen." },
-      { id: "framer", name: "Framer", description: "I experiment with responsive layouts and scroll interactions in the browser." },
     ]
   },
   {
@@ -71,34 +71,34 @@ export const toolkit: ToolkitGroup[] = [
     items: [
       {
         id: "claude", name: "Claude",
-        intro: "I use Claude to explore an idea visually and then work through how to build it.",
+        intro: "Claude is where my initial design flows are either validated or absolutely torn apart. Both outcomes are always useful.",
         children: [
-          { id: "claude-code", name: "Claude Code", short: "Code", description: "I used Claude Code to build and launch a private interactive archive of messages and voice notes." },
+          { id: "claude-code", name: "Claude Code", short: "Code", description: "I use Claude Code to bring my designs to life and occasionally find out that something was a lot easier to design than it is to build." },
           { id: "claude-design", name: "Claude Design", short: "Design", description: "I compare different visual directions before committing to a layout." },
         ]
       },
-      { id: "chatgpt", name: "ChatGPT", description: "I use ChatGPT to challenge my assumptions and find clearer ways to explain design decisions." },
-      { id: "codex", name: "Codex", description: "I use Codex to work through implementation details and check how interactions behave." },
-      { id: "recraft", name: "Recraft", description: "I explore illustration styles and develop vector assets that feel like part of the same family." },
+      { id: "chatgpt", name: "ChatGPT", description: "My favourite devil’s advocate. Particularly useful when I need a better explanation for a design decision than “it just feels right.” If I still can’t justify it after a bit of back and forth, I rethink the decision." },
+      { id: "codex", name: "Codex", description: null },
+      { id: "recraft", name: "Recraft", description: "I used Recraft to create illustrated assets for Cook or Cooked, a game I worked on at the Apple Developer Academy." },
     ]
   },
   {
     category: "Motion",
     note: "making\nthings move",
     items: [
-      { id: "rive", name: "Rive", description: "I design animations that respond to what someone does, like pressing a button or dragging a control." },
-      { id: "lottiefiles", name: "LottieFiles", description: "I preview lightweight animations and check their timing at the size they’ll appear in the interface." },
+      { id: "rive", name: "Rive", description: "Rive helps me bring the little interactions on a screen to life. The ones you might barely notice but would miss if they were gone." },
+      { id: "lottiefiles", name: "LottieFiles", description: "My go-to for adding a little personality to onboarding screens and transitions." },
     ]
   },
   {
     category: "Build & Ship",
     note: "bringing the canvas to life",
     items: [
-      { id: "xcode", name: "Xcode", description: "I build and test iOS interfaces, checking how they behave on different devices." },
-      { id: "swiftui", name: "SwiftUI", description: "I used SwiftUI to bring screens I designed for Omawe into the shipped app." },
-      { id: "github", name: "GitHub", description: "I keep track of changes and review how a design has been translated into code." },
-      { id: "vercel", name: "Vercel", description: "I deploy web projects and use previews to try changes on my own devices before publishing." },
-      { id: "cloudflare", name: "Cloudflare", description: "I manage DNS records and connect my domains and subdomains to the projects I build." },
+      { id: "xcode", name: "Xcode", description: null },
+      { id: "swiftui", name: "SwiftUI", description: null },
+      { id: "github", name: "GitHub", description: null },
+      { id: "vercel", name: "Vercel", description: null },
+      { id: "cloudflare", name: "Cloudflare", description: null },
     ]
   },
 ];
@@ -115,12 +115,12 @@ export const mobileMore = mobileItems.slice(MOBILE_SHOWN);
 
 export type ToolkitLeaf = ToolkitTool & { category: string; parent: ToolkitStack | null };
 
-/* Every stack, and every tool that opens a description, in page order */
+/* Every stack, and every other tool, in page order */
 export const toolkitStacks: ToolkitStack[] = toolkit.flatMap((group) => group.items.filter(isStack));
 export const toolkitLeaves: ToolkitLeaf[] = toolkit.flatMap((group) =>
   group.items.flatMap((item): ToolkitLeaf[] =>
     isStack(item)
-      ? item.children.map((child) => ({ ...child, category: child.category ?? group.category, parent: item }))
-      : [{ ...item, category: item.category ?? group.category, parent: null }],
+      ? item.children.map((child) => ({ ...child, category: group.category, parent: item }))
+      : [{ ...item, category: group.category, parent: null }],
   ),
 );

@@ -28,7 +28,7 @@
 
 .toolkit__lines {
   display: grid;
-  width: min(100%, 520px);
+  width: min(100%, 640px); /* keeps the longest intro to three lines: its height is always set aside */
   margin-top: 20px;
   color: rgba(255, 246, 245, .85);
   font-size: 1rem;
@@ -84,6 +84,8 @@
 
 .tk-button { position: relative; display: block; touch-action: manipulation; }
 .tk-button:focus-visible { outline: none; }
+/* A tool with nothing to open isn't a button, so it doesn't look or react like one */
+div.tk-button { cursor: default; user-select: none; -webkit-user-select: none; }
 
 .tk-icon {
   position: relative;
@@ -231,7 +233,7 @@
 .tk-dock .tk-button::before { position: absolute; right: 0; bottom: 100%; left: 0; height: var(--rise, 0); content: ""; }
 .tk-dock .tk-icon { transform-origin: 50% 100%; transition: filter 100ms ease; }
 .tk-dock .tk-button:focus-visible .tk-icon { outline-width: 1.5px; outline-offset: 1.5px; } /* grows with the zoom */
-.tk-dock .tk-button:active .tk-icon { filter: brightness(.7); } /* pressed icons darken, as on the Mac */
+.tk-dock button.tk-button:active .tk-icon { filter: brightness(.7); } /* pressed icons darken, as on the Mac */
 
 /* Dragging (use-dock-drag.ts). Sideways is ours; touch can still scroll the page up and down. */
 .tk-dock [data-view="main"] { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -456,8 +458,11 @@
   position: relative;
   display: grid;
   width: min(100%, 372px);
+  min-height: var(--view-height, 0); /* the open view's, without "See more" */
   margin-top: 28px;
 }
+
+.tk-panel[data-ready] { transition: opacity 560ms ease 280ms, min-height var(--tk-glass) var(--tk-ease); }
 
 .tk-panel > .tk-glass { width: 100%; height: var(--glass-height, 100%); }
 .tk-panel[data-ready]:not([data-folding="true"]) > .tk-glass { transition: height var(--tk-glass) var(--tk-ease); }
@@ -476,12 +481,18 @@
   transition: opacity var(--tk-fade) ease, visibility 0s 320ms;
 }
 
+/* Centred over the grid, without holding the panel open while they're away */
+.tk-view:not([data-view="main"]) { position: absolute; inset: 0; height: max-content; margin-block: auto; }
+
 .tk-view[data-active="true"] { visibility: visible; opacity: 1; transition: opacity 220ms ease 90ms, visibility 0s; }
 
 /* One measure all round: between columns, between rows, and from the icons to the glass.
    The icons take whatever width that leaves. */
 .tk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tk-pad); align-items: start; width: 100%; }
 .tk-grid .tk-icon { width: 100%; height: auto; aspect-ratio: 1; }
+/* Two left over in the last row sit in the middle of it */
+.tk-grid > :nth-child(3n + 1):nth-last-child(2),
+.tk-grid > :nth-child(3n + 2):last-child { left: calc((100% + var(--tk-pad)) / 2); }
 
 /* "See more": the other tools unfold beneath the first two rows, which stay where they are */
 .tk-more {
@@ -525,7 +536,7 @@
 .tk-panel .tk-button { width: 100%; min-width: 44px; padding: 0; }
 .tk-panel .tk-button__dot { display: none; }
 .tk-panel .tk-button[data-open="true"] .tk-icon:not(.tk-icon--stack) { scale: 1.08; } /* the tool being described */
-.tk-panel .tk-button:active .tk-icon,
+.tk-panel button.tk-button:active .tk-icon,
 .tk-grid .tk-button[data-open="true"] .tk-icon--stack { scale: .92; transition-duration: 100ms; }
 
 .tk-button__label {
